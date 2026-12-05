@@ -22,24 +22,14 @@
     .weather-row { display: flex; align-items: center; gap: 8px; }
     .temp-val { font-size: 22px; font-weight: 700; color: #14532d; }
     .weather-desc { font-size: 11px; color: #4b5563; }
-    #map-wrapper { position: relative; height: 280px; width: 100%; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.12); background: #e5e7eb; transition: height 0.3s ease; }
+    #map-wrapper { position: relative; height: 290px; width: 100%; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.12); background: #e5e7eb; transition: height 0.3s ease; }
     #map-wrapper.expanded { height: 76vh; }
-    #map-frame { position: absolute; top: -55px; left: -10px; width: calc(100% + 20px); height: calc(100% + 95px); border: none; display: block; pointer-events: none; }
-    .map-shield { position: absolute; inset: 0; z-index: 5; background: transparent; }
-    .expand-btn { position: absolute; top: 10px; right: 10px; z-index: 25; background: rgba(17, 24, 39, 0.88); color: white; border: none; border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.25); }
-    .zoom-controls { position: absolute; top: 10px; left: 10px; z-index: 25; display: flex; flex-direction: column; gap: 6px; }
-    .zoom-btn { width: 34px; height: 34px; background: rgba(255, 255, 255, 0.95); color: #111827; border: 1px solid #d1d5db; border-radius: 10px; font-size: 18px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; }
-    .zoom-btn:active { background: #e5e7eb; }
-    .radar-zone { position: absolute; top: 50%; left: 50%; width: 170px; height: 170px; transform: translate(-50%, -50%); border-radius: 50%; background: rgba(34, 197, 94, 0.16); border: 2px dashed rgba(22, 163, 74, 0.7); pointer-events: none; z-index: 8; transition: all 0.3s; }
-    .radar-zone.amarelo { background: rgba(245, 158, 11, 0.22); border-color: rgba(217, 119, 6, 0.85); }
-    .radar-zone.vermelho { background: rgba(220, 38, 38, 0.25); border-color: rgba(220, 38, 38, 0.95); }
-    .map-pin { position: absolute; transform: translate(-50%, -50%); background: white; border-radius: 20px; padding: 6px 12px; font-size: 13px; font-weight: 700; box-shadow: 0 3px 10px rgba(0,0,0,0.3); cursor: pointer; display: flex; align-items: center; gap: 5px; z-index: 12; border: 2px solid #22c55e; white-space: nowrap; }
-    .map-pin.amarelo { border-color: #f59e0b; background: #fffbeb; }
-    .map-pin.vermelho { border-color: #dc2626; background: #fef2f2; animation: pulse 1.5s infinite; }
-    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(220,38,38,0.5); } 70% { box-shadow: 0 0 0 12px rgba(220,38,38,0); } 100% { box-shadow: 0 0 0 0 rgba(220,38,38,0); } }
-    .map-popup { position: absolute; top: 52px; left: 52px; right: 10px; background: rgba(255,255,255,0.97); border-radius: 12px; padding: 10px 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 20; display: none; font-size: 13px; }
-    .map-popup.open { display: block; }
-    .map-overlay-tag { position: absolute; bottom: 8px; left: 8px; background: rgba(20, 83, 45, 0.92); color: white; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 8px; z-index: 15; pointer-events: none; }
+    #map { width: 100%; height: 100%; z-index: 1; }
+    .leaflet-control-attribution { display: none !important; }
+    .map-controls-right { position: absolute; top: 10px; right: 10px; z-index: 800; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+    .map-btn { background: rgba(17, 24, 39, 0.88); color: white; border: none; border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.25); }
+    .map-btn.green { background: rgba(20, 83, 45, 0.94); }
+    .map-overlay-tag { position: absolute; bottom: 8px; left: 8px; background: rgba(20, 83, 45, 0.92); color: white; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 8px; z-index: 800; pointer-events: none; }
         .risk-header { background: #14532d; color: white; border-radius: 14px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
     .risk-header.alerta-amarelo { background: #b45309; }
     .risk-header.alerta-vermelho { background: #b91c1c; }
@@ -71,7 +61,7 @@
 <body>
 <header>
   <h1>🛡️ Brasil Seguro</h1>
-  <span>Novo Aleixo • Tempo Real</span>
+  <span>Piloto • Novo Aleixo</span>
 </header>
 <div class="container">
   <div class="search-box">
@@ -96,17 +86,12 @@
     </div>
   </div>
   <div id="map-wrapper">
-    <iframe id="map-frame" title="Mapa Novo Aleixo"></iframe>
-    <div class="map-shield" onclick="document.getElementById('mapPopup').classList.remove('open')"></div>
-    <div class="zoom-controls">
-      <button type="button" class="zoom-btn" onclick="ajustarZoom(-0.004)" title="Aproximar ruas">+</button>
-      <button type="button" class="zoom-btn" onclick="ajustarZoom(0.004)" title="Afastar mapa">−</button>
+    <div id="map"></div>
+    <div class="map-controls-right">
+      <button type="button" class="map-btn" id="btnExpandir" onclick="alternarMapaGrande()">⛶ Expandir Mapa</button>
+      <button type="button" class="map-btn green" onclick="voltarNovoAleixo()">🎯 Novo Aleixo</button>
     </div>
-    <button type="button" class="expand-btn" id="btnExpandir" onclick="alternarMapaGrande()">⛶ Expandir Mapa</button>
-    <div class="radar-zone" id="radarZone"></div>
-    <div class="map-popup" id="mapPopup"></div>
-    <div id="pinsContainer"></div>
-    <div class="map-overlay-tag" id="mapTag">📡 Varredura Ativa • Novo Aleixo</div>
+    <div class="map-overlay-tag" id="mapTag">🇧🇷 Mapa Livre • Monitoramento ativo no Novo Aleixo</div>
   </div>
   <div>
     <div class="risk-header" id="riskHeader" onclick="toggleRiscos()">
@@ -133,31 +118,56 @@
     </div>
     <div id="listaComentarios"></div>
   </div>
-  <footer>Desenvolvido por HAMC SERVICE • Versão 2.2 (Tempo Real)</footer>
+  <footer>Desenvolvido por HAMC SERVICE • Versão 2.3 (Brasil • Piloto Novo Aleixo)</footer>
 </div>
 <script>
+  const LAT_NOVO_ALEIXO = -3.0770;
+  const LNG_NOVO_ALEIXO = -59.9690;
+
   const pontosMonitorados = [
-    { id: 1, nome: "Varredura Geral • Novo Aleixo", top: "50%", left: "50%", status: "verde", emoji: "🟢", tituloStatus: "Sem Chuva", desc: "Monitoramento meteorológico ativo em todo o perímetro do bairro." }
+    { id: 1, nome: "Varredura Geral • Novo Aleixo (Manaus/AM)", status: "verde", emoji: "🟢", tituloStatus: "Sem Chuva", desc: "Monitoramento meteorológico ativo exclusivamente neste perímetro piloto." }
   ];
 
-  // Controle de Zoom Real pelas ruas do Novo Aleixo
-  let zoomDelta = 0.012;
-  const centerLat = -3.0770;
-  const centerLng = -59.9690;
+  let map = null;
+  let circuloRadar = null;
+  let marcadorCentro = null;
 
-  function atualizarMapaZoom() {
-    const base = "https://" + "www.openstreetmap.org" + "/export/embed.html";
-    const minLng = (centerLng - zoomDelta).toFixed(4);
-    const minLat = (centerLat - zoomDelta).toFixed(4);
-    const maxLng = (centerLng + zoomDelta).toFixed(4);
-    const maxLat = (centerLat + zoomDelta).toFixed(4);
-    document.getElementById('map-frame').src = `${base}?bbox=${minLng}%2C${minLat}%2C${maxLng}%2C${maxLat}&layer=mapnik`;
+  function iniciarMapaInterativo() {
+    if (typeof L === 'undefined') return;
+    // Mapa livre para navegar pelo Brasil inteiro, abrindo focado no Novo Aleixo
+    map = L.map('map', { zoomControl: true }).setView([LAT_NOVO_ALEIXO, LNG_NOVO_ALEIXO], 14);
+    const tileUrl = "https://" + "{s}.tile.openstreetmap.org" + "/{z}/{x}/{y}.png";
+    L.tileLayer(tileUrl, { maxZoom: 19 }).addTo(map);
+
+    circuloRadar = L.circle([LAT_NOVO_ALEIXO, LNG_NOVO_ALEIXO], {
+      radius: 1300, color: '#16a34a', fillColor: '#22c55e', fillOpacity: 0.22, weight: 2
+    }).addTo(map);
+
+    marcadorCentro = L.marker([LAT_NOVO_ALEIXO, LNG_NOVO_ALEIXO]).addTo(map)
+      .bindPopup("<b>🟢 Novo Aleixo • Manaus/AM</b><br>Área piloto monitorada em tempo real.");
   }
-  atualizarMapaZoom();
 
-  function ajustarZoom(passo) {
-    zoomDelta = Math.max(0.003, Math.min(0.035, zoomDelta + passo));
-    atualizarMapaZoom();
+  (function carregarLeaflet() {
+    const cdn = "https://" + "cdn.jsdelivr.net" + "/npm/leaflet@1.9.4/dist/";
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = cdn + 'leaflet.css';
+    document.head.appendChild(css);
+
+    const script = document.createElement('script');
+    script.src = cdn + 'leaflet.js';
+    script.onload = function() {
+      iniciarMapaInterativo();
+      atualizarVisualMapa();
+    };
+    document.body.appendChild(script);
+  })();
+
+  function voltarNovoAleixo() {
+    if (map) {
+      map.setView([LAT_NOVO_ALEIXO, LNG_NOVO_ALEIXO], 14);
+      if (marcadorCentro) marcadorCentro.openPopup();
+    }
   }
 
   function alternarMapaGrande() {
@@ -165,12 +175,15 @@
     const btn = document.getElementById('btnExpandir');
     wrapper.classList.toggle('expanded');
     btn.innerText = wrapper.classList.contains('expanded') ? "✖ Reduzir Mapa" : "⛶ Expandir Mapa";
+    setTimeout(() => { if (map) map.invalidateSize(); }, 320);
   }
 
-  function abrirBalaoMapa(ponto) {
-    const popup = document.getElementById('mapPopup');
-    popup.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;"><strong>${ponto.emoji} ${ponto.nome}</strong><span onclick="document.getElementById('mapPopup').classList.remove('open')" style="cursor:pointer;font-weight:bold;padding:0 6px;">✕</span></div><div style="color:#374151;font-size:12px;">Status Atual: <b>${ponto.tituloStatus}</b> • ${ponto.desc}</div>`;
-    popup.classList.add('open');
+  function atualizarVisualMapa() {
+    if (!circuloRadar || !marcadorCentro) return;
+    const p = pontosMonitorados[0];
+    const cor = p.status === 'vermelho' ? '#dc2626' : (p.status === 'amarelo' ? '#f59e0b' : '#16a34a');
+    circuloRadar.setStyle({ color: cor, fillColor: cor });
+    marcadorCentro.setPopupContent(`<b>${p.emoji} ${p.nome}</b><br>Status: <b>${p.tituloStatus}</b><br>${p.desc}`);
   }
 
   function atualizarRelogio() {
@@ -180,8 +193,7 @@
   }
   setInterval(atualizarRelogio, 1000);
   atualizarRelogio();
-
-  async function sincronizarClimaReal() {
+    async function sincronizarClimaReal() {
     try {
       const resp = await fetch("https://" + "wttr.in" + "/Manaus?format=j1");
       const dados = await resp.json();
@@ -211,32 +223,28 @@
       document.getElementById('climaStatus').innerText = chuvaMm > 0 ? `Chovendo (${chuvaMm}mm)` : `Chuva: ${maiorChance}%`;
       document.getElementById('weatherIcon').innerText = chuvaMm > 0 ? "🌧️" : (maiorChance >= 50 ? "🌦️" : "⛅");
 
-      const radar = document.getElementById('radarZone');
       const p = pontosMonitorados[0];
       if (chuvaMm >= 5.0) {
         p.status = "vermelho"; p.emoji = "🔴"; p.tituloStatus = "Chuva Forte / Risco";
         p.desc = `Chuva intensa detectada no Novo Aleixo (${chuvaMm} mm/h). Atenção redobrada!`;
-        radar.className = "radar-zone vermelho";
       } else if (chuvaMm > 0 || maiorChance >= 75) {
         p.status = "amarelo"; p.emoji = "🟡"; p.tituloStatus = chuvaMm > 0 ? "Chovendo Agora" : "Alerta de Chuva";
         p.desc = chuvaMm > 0 ? `Chuva em andamento no bairro (${chuvaMm} mm/h).` : `Probabilidade elevada de chuva (${maiorChance}%).`;
-        radar.className = "radar-zone amarelo";
       } else {
         p.status = "verde"; p.emoji = "🟢"; p.tituloStatus = "Sem Chuva • Seguro";
         p.desc = "Nenhuma precipitação detectada no Novo Aleixo neste momento.";
-        radar.className = "radar-zone";
       }
 
-      document.getElementById('detalhesClima').innerHTML = `<strong>📍 Estação:</strong> Novo Aleixo • Manaus/AM (Tempo Real)<br><strong>🌡️ Temperatura:</strong> ${temp}°C (Sensação: ${sensacao}°C | Mín ${minHoje}°C / Máx ${maxHoje}°C)<br><strong>🌧️ Precipitação Atual:</strong> ${chuvaMm} mm<br><strong>💧 Umidade:</strong> ${umidade}% | <strong>💨 Vento:</strong> ${vento} km/h<br><strong>🕒 Previsão de Chuva:</strong> ${previsaoChuvaTexto}`;
+      document.getElementById('detalhesClima').innerHTML = `<strong>📍 Estação:</strong> Novo Aleixo • Manaus/AM (Piloto Ativo)<br><strong>🌡️ Temperatura:</strong> ${temp}°C (Sensação: ${sensacao}°C | Mín ${minHoje}°C / Máx ${maxHoje}°C)<br><strong>🌧️ Precipitação Atual:</strong> ${chuvaMm} mm<br><strong>💧 Umidade:</strong> ${umidade}% | <strong>💨 Vento:</strong> ${vento} km/h<br><strong>🕒 Previsão de Chuva:</strong> ${previsaoChuvaTexto}`;
     } catch (e) {
       document.getElementById('climaStatus').innerText = "Atualizando...";
     }
-    renderizarTudo();
+    atualizarVisualMapa();
+    renderizarLista();
   }
-    function renderizarTudo(filtro = "") {
-    const pinsContainer = document.getElementById('pinsContainer');
+
+  function renderizarLista(filtro = "") {
     const lista = document.getElementById('listaRiscos');
-    pinsContainer.innerHTML = "";
     lista.innerHTML = "";
     let alertasAtivos = 0;
     let nivelMaximo = "verde";
@@ -246,18 +254,10 @@
       if (ponto.status === "vermelho") nivelMaximo = "vermelho";
       else if (ponto.status === "amarelo" && nivelMaximo !== "vermelho") nivelMaximo = "amarelo";
 
-      const pin = document.createElement('div');
-      pin.className = `map-pin ${ponto.status}`;
-      pin.style.top = ponto.top;
-      pin.style.left = ponto.left;
-      pin.innerHTML = `${ponto.emoji} <span>Novo Aleixo</span>`;
-      pin.onclick = (e) => { e.stopPropagation(); abrirBalaoMapa(ponto); };
-      pinsContainer.appendChild(pin);
-
       const div = document.createElement('div');
       div.className = `risk-item ${ponto.status}`;
       div.innerHTML = `<div class="risk-title"><span>${ponto.nome}</span><span>${ponto.emoji} ${ponto.tituloStatus}</span></div><div class="risk-desc">${ponto.desc}</div>`;
-      div.onclick = () => abrirBalaoMapa(ponto);
+      div.onclick = () => voltarNovoAleixo();
       lista.appendChild(div);
     });
 
@@ -271,7 +271,7 @@
   sincronizarClimaReal();
   setInterval(sincronizarClimaReal, 300000);
 
-  function filtrarLocais() { renderizarTudo(document.getElementById('searchInput').value); }
+  function filtrarLocais() { renderizarLista(document.getElementById('searchInput').value); }
   function toggleRiscos() { const el = document.getElementById('listaRiscos'); el.style.display = el.style.display === 'none' ? 'flex' : 'none'; }
   function toggleClima() { document.getElementById('detalhesClima').classList.toggle('open'); }
 
