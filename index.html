@@ -22,11 +22,14 @@
     .weather-row { display: flex; align-items: center; gap: 8px; }
     .temp-val { font-size: 22px; font-weight: 700; color: #14532d; }
     .weather-desc { font-size: 11px; color: #4b5563; }
-    #map-wrapper { position: relative; height: 280px; width: 100%; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.12); background: #d1fae5; transition: height 0.3s ease; }
+    #map-wrapper { position: relative; height: 280px; width: 100%; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.12); background: #e5e7eb; transition: height 0.3s ease; }
     #map-wrapper.expanded { height: 76vh; }
-    #map-frame { width: 100%; height: 100%; border: none; display: block; pointer-events: none; }
+    #map-frame { position: absolute; top: -55px; left: -10px; width: calc(100% + 20px); height: calc(100% + 95px); border: none; display: block; pointer-events: none; }
     .map-shield { position: absolute; inset: 0; z-index: 5; background: transparent; }
-    .expand-btn { position: absolute; top: 10px; right: 10px; z-index: 25; background: rgba(17, 24, 39, 0.85); color: white; border: none; border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.25); }
+    .expand-btn { position: absolute; top: 10px; right: 10px; z-index: 25; background: rgba(17, 24, 39, 0.88); color: white; border: none; border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.25); }
+    .zoom-controls { position: absolute; top: 10px; left: 10px; z-index: 25; display: flex; flex-direction: column; gap: 6px; }
+    .zoom-btn { width: 34px; height: 34px; background: rgba(255, 255, 255, 0.95); color: #111827; border: 1px solid #d1d5db; border-radius: 10px; font-size: 18px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; }
+    .zoom-btn:active { background: #e5e7eb; }
     .radar-zone { position: absolute; top: 50%; left: 50%; width: 170px; height: 170px; transform: translate(-50%, -50%); border-radius: 50%; background: rgba(34, 197, 94, 0.16); border: 2px dashed rgba(22, 163, 74, 0.7); pointer-events: none; z-index: 8; transition: all 0.3s; }
     .radar-zone.amarelo { background: rgba(245, 158, 11, 0.22); border-color: rgba(217, 119, 6, 0.85); }
     .radar-zone.vermelho { background: rgba(220, 38, 38, 0.25); border-color: rgba(220, 38, 38, 0.95); }
@@ -34,7 +37,7 @@
     .map-pin.amarelo { border-color: #f59e0b; background: #fffbeb; }
     .map-pin.vermelho { border-color: #dc2626; background: #fef2f2; animation: pulse 1.5s infinite; }
     @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(220,38,38,0.5); } 70% { box-shadow: 0 0 0 12px rgba(220,38,38,0); } 100% { box-shadow: 0 0 0 0 rgba(220,38,38,0); } }
-    .map-popup { position: absolute; top: 48px; left: 10px; right: 10px; background: rgba(255,255,255,0.97); border-radius: 12px; padding: 10px 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 20; display: none; font-size: 13px; }
+    .map-popup { position: absolute; top: 52px; left: 52px; right: 10px; background: rgba(255,255,255,0.97); border-radius: 12px; padding: 10px 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 20; display: none; font-size: 13px; }
     .map-popup.open { display: block; }
     .map-overlay-tag { position: absolute; bottom: 8px; left: 8px; background: rgba(20, 83, 45, 0.92); color: white; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 8px; z-index: 15; pointer-events: none; }
         .risk-header { background: #14532d; color: white; border-radius: 14px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
@@ -95,11 +98,15 @@
   <div id="map-wrapper">
     <iframe id="map-frame" title="Mapa Novo Aleixo"></iframe>
     <div class="map-shield" onclick="document.getElementById('mapPopup').classList.remove('open')"></div>
+    <div class="zoom-controls">
+      <button type="button" class="zoom-btn" onclick="ajustarZoom(-0.004)" title="Aproximar ruas">+</button>
+      <button type="button" class="zoom-btn" onclick="ajustarZoom(0.004)" title="Afastar mapa">−</button>
+    </div>
     <button type="button" class="expand-btn" id="btnExpandir" onclick="alternarMapaGrande()">⛶ Expandir Mapa</button>
     <div class="radar-zone" id="radarZone"></div>
     <div class="map-popup" id="mapPopup"></div>
     <div id="pinsContainer"></div>
-    <div class="map-overlay-tag" id="mapTag">📡 Varredura Ativa • Todo o Novo Aleixo</div>
+    <div class="map-overlay-tag" id="mapTag">📡 Varredura Ativa • Novo Aleixo</div>
   </div>
   <div>
     <div class="risk-header" id="riskHeader" onclick="toggleRiscos()">
@@ -126,19 +133,32 @@
     </div>
     <div id="listaComentarios"></div>
   </div>
-  <footer>Desenvolvido por HAMC SERVICE • Versão 2.1 (Tempo Real)</footer>
+  <footer>Desenvolvido por HAMC SERVICE • Versão 2.2 (Tempo Real)</footer>
 </div>
 <script>
-  // Varredura geral 100% real de todo o bairro Novo Aleixo (sem pontos fictícios)
   const pontosMonitorados = [
     { id: 1, nome: "Varredura Geral • Novo Aleixo", top: "50%", left: "50%", status: "verde", emoji: "🟢", tituloStatus: "Sem Chuva", desc: "Monitoramento meteorológico ativo em todo o perímetro do bairro." }
   ];
 
-  (function carregarMapaBase() {
+  // Controle de Zoom Real pelas ruas do Novo Aleixo
+  let zoomDelta = 0.012;
+  const centerLat = -3.0770;
+  const centerLng = -59.9690;
+
+  function atualizarMapaZoom() {
     const base = "https://" + "www.openstreetmap.org" + "/export/embed.html";
-    const bbox = "-59.9840%2C-3.0870%2C-59.9540%2C-3.0670";
-    document.getElementById('map-frame').src = base + "?bbox=" + bbox + "&layer=mapnik";
-  })();
+    const minLng = (centerLng - zoomDelta).toFixed(4);
+    const minLat = (centerLat - zoomDelta).toFixed(4);
+    const maxLng = (centerLng + zoomDelta).toFixed(4);
+    const maxLat = (centerLat + zoomDelta).toFixed(4);
+    document.getElementById('map-frame').src = `${base}?bbox=${minLng}%2C${minLat}%2C${maxLng}%2C${maxLat}&layer=mapnik`;
+  }
+  atualizarMapaZoom();
+
+  function ajustarZoom(passo) {
+    zoomDelta = Math.max(0.003, Math.min(0.035, zoomDelta + passo));
+    atualizarMapaZoom();
+  }
 
   function alternarMapaGrande() {
     const wrapper = document.getElementById('map-wrapper');
