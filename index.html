@@ -1,12 +1,9 @@
-<!DOCTYPE html>
+div.innerHTML<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Brasil Seguro - HAMC SERVICE</title>
-    <link rel="stylesheet" href="https://cloudflare.com" />
-  <script src="https://cloudflare.com"></script>
-  
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: #f2f4f7; color: #1f2937; padding-bottom: 30px; }
@@ -118,8 +115,9 @@
 
   async function carregarClimaReal() {
     try {
-      const url = "https://open-meteo.com";
-      const resp = await fetch(url);
+      const baseClima = "https://" + "https://open-meteo.com" + "/v1/forecast";
+      const params = "?latitude=-3.077&longitude=-59.969&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America%2FManaus";
+      const resp = await fetch(baseClima + params);
       const dados = await resp.json();
       const temp = Math.round(dados.current.temperature_2m);
       const umidade = dados.current.relative_humidity_2m;
@@ -141,27 +139,42 @@
       `;
     } catch (e) {
       document.getElementById('tempAtual').innerText = "29°C";
-      document.getElementById('climaStatus').innerText = "Sem conexão";
-      document.getElementById('detalhesClima').innerHTML = "Não foi possível atualizar os dados meteorológicos no momento.";
+      document.getElementById('climaStatus').innerText = "Clima local";
+      document.getElementById('detalhesClima').innerHTML = "Não foi possível conectar ao satélite no momento.";
     }
   }
   carregarClimaReal();
 
   let map = null;
-  try {
-    if (typeof L !== 'undefined') {
+  function iniciarMapa() {
+    try {
       const limitesManaus = [[-3.16, -60.12], [-2.95, -59.85]];
       map = L.map('map', { maxBounds: limitesManaus, minZoom: 11 }).setView([-3.077, -59.969], 14);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+      const tileUrl = "https://" + "{s}.tile.openstreetmap.org" + "/{z}/{x}/{y}.png";
+      L.tileLayer(tileUrl, { attribution: '© OpenStreetMap' }).addTo(map);
       locais.forEach(local => {
         const cor = local.status === 'vermelho' ? '#dc2626' : (local.status === 'amarelo' ? '#f59e0b' : '#16a34a');
         L.circleMarker([local.lat, local.lng], { radius: 11, fillColor: cor, color: '#fff', weight: 2, opacity: 1, fillOpacity: 0.9 })
           .addTo(map).bindPopup(`<b>${local.nome}</b><br>${local.tipo}<br>${local.desc}`);
       });
-    } else {
-      document.getElementById('map-wrapper').innerHTML = "<div style='padding:20px;text-align:center;color:#4b5563;font-size:13px;padding-top:100px;'>⚠️ Verifique sua conexão com a internet para carregar o mapa.</div>";
-    }
-  } catch (err) {}
+    } catch (err) {}
+  }
+
+  (function carregarBibliotecaMapa() {
+    const cdnBase = "https://" + "https://cloudflare.com" + "/ajax/libs/leaflet/1.9.4/";
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = cdnBase + 'leaflet.min.css';
+    document.head.appendChild(css);
+
+    const script = document.createElement('script');
+    script.src = cdnBase + 'leaflet.min.js';
+    script.onload = iniciarMapa;
+    script.onerror = function() {
+      document.getElementById('map-wrapper').innerHTML = "<div style='padding:20px;text-align:center;color:#4b5563;font-size:13px;padding-top:100px;'>⚠️ Não foi possível carregar o mapa agora.</div>";
+    };
+    document.body.appendChild(script);
+  })();
 
   function renderizarRiscos(filtro = "") {
     const lista = document.getElementById('listaRiscos');
