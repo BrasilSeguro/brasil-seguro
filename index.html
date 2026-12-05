@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brasil Seguro - HAMC SERVICE</title>
+  <link rel="stylesheet" href="https://unpkg.com" />
+  <script src="https://unpkg.com"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #f2f4f7; color: #1f2937; padding-bottom: 30px; }
+    header { background: #14532d; color: white; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+    header h1 { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    header span { font-size: 11px; background: rgba(255,255,255,0.2); padding: 3px 8px; border-radius: 12px; }
+    .container { max-width: 500px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+    .search-box { background: white; border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; gap: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .search-box input { border: none; outline: none; width: 100%; font-size: 15px; }
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .card { background: white; border-radius: 14px; padding: 12px 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .card-label { font-size: 12px; color: #6b7280; margin-bottom: 4px; }
+    .time-val { font-size: 22px; font-weight: 700; color: #111827; }
+    .date-val { font-size: 12px; color: #6b7280; text-transform: capitalize; }
+    .weather-row { display: flex; align-items: center; gap: 8px; }
+    .temp-val { font-size: 22px; font-weight: 700; color: #14532d; }
+    .weather-desc { font-size: 11px; color: #4b5563; }
+    #map-wrapper { position: relative; height: 270px; width: 100%; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.1); background: #e5e7eb; }
+    #map { height: 100%; width: 100%; z-index: 1; }
+    .risk-header { background: #b91c1c; color: white; border-radius: 14px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .risk-badge { background: rgba(255,255,255,0.25); padding: 4px 12px; border-radius: 20px; font-weight: 700; font-size: 14px; }
+    .risk-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .risk-item { background: white; border-left: 5px solid #ef4444; border-radius: 10px; padding: 10px 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.06); cursor: pointer; }
+    .risk-item.amarelo { border-left-color: #f59e0b; }
+    .risk-item.verde { border-left-color: #22c55e; }
+    .risk-title { font-weight: 700; font-size: 14px; display: flex; justify-content: space-between; gap: 6px; }
+    .risk-desc { font-size: 12px; color: #4b5563; margin-top: 3px; }
+    .climate-btn { background: white; border-radius: 14px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.08); font-weight: 600; font-size: 14px; }
+    .climate-details { display: none; background: white; border-radius: 14px; padding: 14px; margin-top: 6px; font-size: 13px; line-height: 1.6; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .climate-details.open { display: block; }
+    .comments-section { background: white; border-radius: 14px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .comments-section h3 { font-size: 15px; margin-bottom: 10px; }
+    .comment-form { display: flex; gap: 8px; margin-bottom: 12px; }
+    .comment-form input { flex: 1; padding: 10px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 14px; }
+    .comment-form button { background: #14532d; color: white; border: none; padding: 0 14px; border-radius: 10px; font-weight: 600; cursor: pointer; }
+    .comment-item { border-top: 1px solid #f3f4f6; padding: 10px 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .comment-meta { font-size: 11px; color: #6b7280; margin-bottom: 2px; }
+    .comment-text { font-size: 14px; color: #111827; }
+    .delete-btn { background: #fee2e2; color: #dc2626; border: none; border-radius: 8px; padding: 6px 8px; cursor: pointer; font-size: 12px; }
+    footer { text-align: center; font-size: 12px; color: #6b7280; margin-top: 16px; font-weight: 600; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>🛡️ Brasil Seguro</h1>
+  <span>Novo Aleixo • Manaus</span>
+</header>
+<div class="container">
+  <div class="search-box">
+    <span>🔍</span>
+    <input type="text" id="searchInput" placeholder="Pesquisar bairro, rua ou alerta..." onkeyup="filtrarLocais()">
+  </div>
+  <div class="info-grid">
+    <div class="card">
+      <div class="card-label">Horário atual</div>
+      <div class="time-val" id="relogio">--:--</div>
+      <div class="date-val" id="dataAtual">Carregando...</div>
+    </div>
+    <div class="card" onclick="toggleClima()" style="cursor:pointer;">
+      <div class="card-label">Clima • Manaus (Ao vivo)</div>
+      <div class="weather-row">
+        <span style="font-size:24px;" id="weatherIcon">⛅</span>
+        <div>
+          <div class="temp-val" id="tempAtual">--°C</div>
+          <div class="weather-desc" id="climaStatus">Atualizando...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="map-wrapper"><div id="map"></div></div>
+  <div>
+    <div class="risk-header" onclick="toggleRiscos()">
+      <span>⚠️ Áreas de Risco Monitoradas</span>
+      <span class="risk-badge" id="contadorRiscos">2</span>
+    </div>
+    <div class="risk-list" id="listaRiscos"></div>
+  </div>
+  <div>
+    <div class="climate-btn" onclick="toggleClima()">
+      <span>🌦️ Condições Climáticas e Previsão do Tempo</span>
+      <span>▼</span>
+    </div>
+    <div class="climate-details" id="detalhesClima">Buscando dados meteorológicos de Manaus...</div>
+  </div>
+  <div class="comments-section">
+    <h3>💬 Relatos e Comentários do Bairro</h3>
+    <div class="comment-form">
+      <input type="text" id="comentarioInput" placeholder="Ex: Chuva forte na Av. Nathan Xavier...">
+      <button type="button" onclick="adicionarComentario()">Enviar</button>
+    </div>
+    <div id="listaComentarios"></div>
+  </div>
+  <footer>Desenvolvido por HAMC SERVICE • Versão Piloto 1.0</footer>
+</div>
+<script>
+  const locais = [
+    { nome: "Igarapé do Mindu (Trecho Novo Aleixo)", status: "vermelho", tipo: "🌊 Alagamento", desc: "Risco alto de transbordamento em temporais.", lat: -3.0795, lng: -59.9720 },
+    { nome: "Av. Nathan Xavier", status: "amarelo", tipo: "⚠️ Atenção", desc: "Acúmulo de água e trânsito lento em chuva forte.", lat: -3.0762, lng: -59.9685 },
+    { nome: "Área Residencial - Novo Aleixo", status: "verde", tipo: "✅ Seguro", desc: "Situação normal, sem alertas ativos no momento.", lat: -3.0740, lng: -59.9650 }
+  ];
+
+  function atualizarRelogio() {
+    const agora = new Date();
+    document.getElementById('relogio').innerText = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    document.getElementById('dataAtual').innerText = agora.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+  setInterval(atualizarRelogio, 1000);
+  atualizarRelogio();
+
+  async function carregarClimaReal() {
+    try {
+      const url = "https://open-meteo.com";
+      const resp = await fetch(url);
+      const dados = await resp.json();
+      const temp = Math.round(dados.current.temperature_2m);
+      const umidade = dados.current.relative_humidity_2m;
+      const vento = dados.current.wind_speed_10m;
+      const chuvaAgora = dados.current.precipitation;
+      const maxHoje = Math.round(dados.daily.temperature_2m_max[0]);
+      const minHoje = Math.round(dados.daily.temperature_2m_min[0]);
+      const chanceChuva = dados.daily.precipitation_probability_max[0];
+
+      document.getElementById('tempAtual').innerText = `${temp}°C`;
+      document.getElementById('climaStatus').innerText = chuvaAgora > 0 ? "Chovendo agora" : `Chuva: ${chanceChuva}%`;
+      document.getElementById('weatherIcon').innerText = chuvaAgora > 0 ? "🌧️" : (chanceChuva > 50 ? "🌦️" : "⛅");
+      document.getElementById('detalhesClima').innerHTML = `
+        <strong>📍 Região:</strong> Novo Aleixo, Manaus - AM<br>
+        <strong>🌡️ Temperatura Atual:</strong> ${temp}°C (Mín: ${minHoje}°C / Máx: ${maxHoje}°C)<br>
+        <strong>💧 Umidade:</strong> ${umidade}% | <strong>💨 Vento:</strong> ${vento} km/h<br>
+        <strong>☔ Chance de Chuva Hoje:</strong> ${chanceChuva}%<br>
+        <small style="color:#6b7280;">Fonte: Estação Meteorológica Open-Meteo (Ao vivo)</small>
+      `;
+    } catch (e) {
+      document.getElementById('tempAtual').innerText = "27°C";
+      document.getElementById('climaStatus').innerText = "Abra no Chrome";
+      document.getElementById('detalhesClima').innerHTML = "Toque nos 3 pontinhos (⋮) acima e escolha <b>Abrir no Chrome</b> para carregar o clima em tempo real.";
+    }
+  }
+  carregarClimaReal();
+
+  let map = null;
+  try {
+    if (typeof L !== 'undefined') {
+      const limitesManaus = [[-3.16, -60.12], [-2.95, -59.85]];
+      map = L.map('map', { maxBounds: limitesManaus, minZoom: 11 }).setView([-3.077, -59.969], 14);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+      locais.forEach(local => {
+        const cor = local.status === 'vermelho' ? '#dc2626' : (local.status === 'amarelo' ? '#f59e0b' : '#16a34a');
+        L.circleMarker([local.lat, local.lng], { radius: 11, fillColor: cor, color: '#fff', weight: 2, opacity: 1, fillOpacity: 0.9 })
+          .addTo(map).bindPopup(`<b>${local.nome}</b><br>${local.tipo}<br>${local.desc}`);
+      });
+    } else {
+      document.getElementById('map-wrapper').innerHTML = "<div style='padding:20px;text-align:center;color:#4b5563;font-size:13px;padding-top:100px;'>🗺️ Toque nos <b>3 pontinhos (⋮)</b> acima e escolha <b>Abrir no Chrome</b> para visualizar o mapa interativo.</div>";
+    }
+  } catch (err) {}
+
+  function renderizarRiscos(filtro = "") {
+    const lista = document.getElementById('listaRiscos');
+    lista.innerHTML = "";
+    let totalAlertas = 0;
+    locais.filter(l => l.nome.toLowerCase().includes(filtro.toLowerCase()) || l.desc.toLowerCase().includes(filtro.toLowerCase()))
+      .forEach(local => {
+        if (local.status !== 'verde') totalAlertas++;
+        const div = document.createElement('div');
+        div.className = `risk-item ${local.status}`;
+        div.innerHTML = `<div class="risk-title"><span>${local.nome}</span><span>${local.tipo}</span></div><div class="risk-desc">${local.desc}</div>`;
+        div.onclick = () => { if (map) map.setView([local.lat, local.lng], 16); };
+        lista.appendChild(div);
+      });
+    document.getElementById('contadorRiscos').innerText = totalAlertas;
+  }
+  renderizarRiscos();
+
+  function filtrarLocais() { renderizarRiscos(document.getElementById('searchInput').value); }
+  function toggleRiscos() { const el = document.getElementById('listaRiscos'); el.style.display = el.style.display === 'none' ? 'flex' : 'none'; }
+  function toggleClima() { document.getElementById('detalhesClima').classList.toggle('open'); }
+
+  let comentarios = [
+    { id: 1, texto: "Sistema piloto iniciado no Novo Aleixo pela HAMC SERVICE.", data: "Hoje" }
+  ];
+  try {
+    const salvos = localStorage.getItem('brasil_seguro_comentarios');
+    if (salvos) comentarios = JSON.parse(salvos);
+  } catch (e) {}
+
+  function salvarComentarios() {
+    try { localStorage.setItem('brasil_seguro_comentarios', JSON.stringify(comentarios)); } catch (e) {}
+  }
+
+  function renderizarComentarios() {
+    const container = document.getElementById('listaComentarios');
+    container.innerHTML = "";
+    comentarios.forEach(c => {
+      const div = document.createElement('div');
+      div.className = 'comment-item';
+      div.innerHTML = `<div><div class="comment-meta">Morador • ${c.data}</div><div class="comment-text">${c.texto}</div></div><button type="button" class="delete-btn" onclick="apagarComentario(${c.id})">🗑️</button>`;
+      container.appendChild(div);
+    });
+  }
+
+  function adicionarComentario() {
+    const input = document.getElementById('comentarioInput');
+    if (!input.value.trim()) return;
+    const agora = new Date();
+    const dataFormatada = agora.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' às ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    comentarios.unshift({ id: Date.now(), texto: input.value.trim(), data: dataFormatada });
+    salvarComentarios();
+    input.value = "";
+    renderizarComentarios();
+  }
+
+  function apagarComentario(id) {
+    comentarios = comentarios.filter(c => c.id !== id);
+    salvarComentarios();
+    renderizarComentarios();
+  }
+  renderizarComentarios();
+</script>
+</body>
+    </html>
+    
