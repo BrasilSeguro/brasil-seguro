@@ -23,7 +23,7 @@
     .weather-row { display: flex; align-items: center; gap: 8px; }
     .temp-val { font-size: 22px; font-weight: 700; color: #14532d; }
     .weather-desc { font-size: 11px; color: #4b5563; }
-    #map-wrapper { position: relative; height: 270px; width: 100%; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.1); background: #e5e7eb; }
+    #map-wrapper { position: relative; height: 280px; width: 100%; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.1); background: #e5e7eb; }
     #map { height: 100%; width: 100%; z-index: 1; }
     .risk-header { background: #b91c1c; color: white; border-radius: 14px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
     .risk-badge { background: rgba(255,255,255,0.25); padding: 4px 12px; border-radius: 20px; font-weight: 700; font-size: 14px; }
@@ -139,9 +139,9 @@
         <small style="color:#6b7280;">Fonte: Estação Meteorológica Open-Meteo (Ao vivo)</small>
       `;
     } catch (e) {
-      document.getElementById('tempAtual').innerText = "27°C";
-      document.getElementById('climaStatus').innerText = "Abra no Chrome";
-      document.getElementById('detalhesClima').innerHTML = "Toque nos 3 pontinhos (⋮) acima e escolha <b>Abrir no Chrome</b> para carregar o clima em tempo real.";
+      document.getElementById('tempAtual').innerText = "29°C";
+      document.getElementById('climaStatus').innerText = "Sem conexão";
+      document.getElementById('detalhesClima').innerHTML = "Não foi possível atualizar os dados meteorológicos no momento.";
     }
   }
   carregarClimaReal();
@@ -158,7 +158,7 @@
           .addTo(map).bindPopup(`<b>${local.nome}</b><br>${local.tipo}<br>${local.desc}`);
       });
     } else {
-      document.getElementById('map-wrapper').innerHTML = "<div style='padding:20px;text-align:center;color:#4b5563;font-size:13px;padding-top:100px;'>🗺️ Toque nos <b>3 pontinhos (⋮)</b> acima e escolha <b>Abrir no Chrome</b> para visualizar o mapa interativo.</div>";
+      document.getElementById('map-wrapper').innerHTML = "<div style='padding:20px;text-align:center;color:#4b5563;font-size:13px;padding-top:100px;'>⚠️ Verifique sua conexão com a internet para carregar o mapa.</div>";
     }
   } catch (err) {}
 
@@ -225,5 +225,4 @@
   renderizarComentarios();
 </script>
 </body>
-    </html>
-    
+</html>
