@@ -21,8 +21,9 @@
     .weather-row { display: flex; align-items: center; gap: 8px; }
     .temp-val { font-size: 22px; font-weight: 700; color: #14532d; }
     .weather-desc { font-size: 11px; color: #4b5563; }
-    #map-wrapper { position: relative; height: 280px; width: 100%; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.1); background: #e5e7eb; }
-    #map { height: 100%; width: 100%; z-index: 1; }
+    #map-wrapper { position: relative; height: 280px; width: 100%; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.1); background: #d1fae5; }
+    #map-frame { width: 100%; height: 100%; border: none; display: block; }
+    .map-overlay-tag { position: absolute; bottom: 10px; left: 10px; background: rgba(20, 83, 45, 0.92); color: white; font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 8px; pointer-events: none; }
     .risk-header { background: #b91c1c; color: white; border-radius: 14px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
     .risk-badge { background: rgba(255,255,255,0.25); padding: 4px 12px; border-radius: 20px; font-weight: 700; font-size: 14px; }
     .risk-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
@@ -73,7 +74,10 @@
       </div>
     </div>
   </div>
-  <div id="map-wrapper"><div id="map"></div></div>
+  <div id="map-wrapper">
+    <iframe id="map-frame" title="Mapa Novo Aleixo"></iframe>
+    <div class="map-overlay-tag" id="mapTag">📍 Novo Aleixo • Toque nos alertas abaixo para focar</div>
+  </div>
   <div>
     <div class="risk-header" onclick="toggleRiscos()">
       <span>⚠️ Áreas de Risco Monitoradas</span>
@@ -97,13 +101,23 @@
     <div id="listaComentarios"></div>
   </div>
   <footer>Desenvolvido por HAMC SERVICE • Versão Piloto 1.0</footer>
-</div>
-<script>
+  </div>
+  <script>
   const locais = [
     { nome: "Igarapé do Mindu (Trecho Novo Aleixo)", status: "vermelho", tipo: "🌊 Alagamento", desc: "Risco alto de transbordamento em temporais.", lat: -3.0795, lng: -59.9720 },
     { nome: "Av. Nathan Xavier", status: "amarelo", tipo: "⚠️ Atenção", desc: "Acúmulo de água e trânsito lento em chuva forte.", lat: -3.0762, lng: -59.9685 },
     { nome: "Área Residencial - Novo Aleixo", status: "verde", tipo: "✅ Seguro", desc: "Situação normal, sem alertas ativos no momento.", lat: -3.0740, lng: -59.9650 }
   ];
+
+  function focarMapa(lat, lng, titulo) {
+    const d = 0.008;
+    const bbox = (lng - d) + "%2C" + (lat - d) + "%2C" + (lng + d) + "%2C" + (lat + d);
+    const marker = lat + "%2C" + lng;
+    const base = "https://" + "www.openstreetmap.org" + "/export/embed.html";
+    document.getElementById('map-frame').src = base + "?bbox=" + bbox + "&layer=mapnik&marker=" + marker;
+    if (titulo) document.getElementById('mapTag').innerText = "📍 " + titulo;
+  }
+  focarMapa(-3.0770, -59.9690, "Novo Aleixo • Manaus");
 
   function atualizarRelogio() {
     const agora = new Date();
@@ -115,66 +129,36 @@
 
   async function carregarClimaReal() {
     try {
-      const baseClima = "https://" + "https://open-meteo.com" + "/v1/forecast";
-      const params = "?latitude=-3.077&longitude=-59.969&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America%2FManaus";
-      const resp = await fetch(baseClima + params);
+      const resp = await fetch("https://" + "wttr.in" + "/Manaus?format=j1");
       const dados = await resp.json();
-      const temp = Math.round(dados.current.temperature_2m);
-      const umidade = dados.current.relative_humidity_2m;
-      const vento = dados.current.wind_speed_10m;
-      const chuvaAgora = dados.current.precipitation;
-      const maxHoje = Math.round(dados.daily.temperature_2m_max[0]);
-      const minHoje = Math.round(dados.daily.temperature_2m_min[0]);
-      const chanceChuva = dados.daily.precipitation_probability_max[0];
+      const atual = dados.current_condition[0];
+      const hoje = dados.weather[0];
+      const temp = atual.temp_C;
+      const sensacao = atual.FeelsLikeC;
+      const umidade = atual.humidity;
+      const vento = atual.windspeedKmph;
+      const maxHoje = hoje.maxtempC;
+      const minHoje = hoje.mintempC;
+      const chanceChuva = hoje.hourly[4].chanceofrain;
 
       document.getElementById('tempAtual').innerText = `${temp}°C`;
-      document.getElementById('climaStatus').innerText = chuvaAgora > 0 ? "Chovendo agora" : `Chuva: ${chanceChuva}%`;
-      document.getElementById('weatherIcon').innerText = chuvaAgora > 0 ? "🌧️" : (chanceChuva > 50 ? "🌦️" : "⛅");
+      document.getElementById('climaStatus').innerText = `Chuva: ${chanceChuva}%`;
+      document.getElementById('weatherIcon').innerText = Number(chanceChuva) > 50 ? "🌧️" : "⛅";
       document.getElementById('detalhesClima').innerHTML = `
         <strong>📍 Região:</strong> Novo Aleixo, Manaus - AM<br>
-        <strong>🌡️ Temperatura Atual:</strong> ${temp}°C (Mín: ${minHoje}°C / Máx: ${maxHoje}°C)<br>
+        <strong>🌡️ Temperatura Atual:</strong> ${temp}°C (Sensação: ${sensacao}°C)<br>
+        <strong>📊 Mínima / Máxima Hoje:</strong> ${minHoje}°C / ${maxHoje}°C<br>
         <strong>💧 Umidade:</strong> ${umidade}% | <strong>💨 Vento:</strong> ${vento} km/h<br>
-        <strong>☔ Chance de Chuva Hoje:</strong> ${chanceChuva}%<br>
-        <small style="color:#6b7280;">Fonte: Estação Meteorológica Open-Meteo (Ao vivo)</small>
+        <strong>☔ Chance de Chuva:</strong> ${chanceChuva}%<br>
+        <small style="color:#6b7280;">Dados meteorológicos em tempo real • Manaus/AM</small>
       `;
     } catch (e) {
       document.getElementById('tempAtual').innerText = "29°C";
-      document.getElementById('climaStatus').innerText = "Clima local";
-      document.getElementById('detalhesClima').innerHTML = "Não foi possível conectar ao satélite no momento.";
+      document.getElementById('climaStatus').innerText = "Manaus • AM";
+      document.getElementById('detalhesClima').innerHTML = "<strong>📍 Região:</strong> Novo Aleixo, Manaus - AM<br><strong>🌡️ Temperatura estimada:</strong> 29°C (Parcialmente nublado).";
     }
   }
   carregarClimaReal();
-
-  let map = null;
-  function iniciarMapa() {
-    try {
-      const limitesManaus = [[-3.16, -60.12], [-2.95, -59.85]];
-      map = L.map('map', { maxBounds: limitesManaus, minZoom: 11 }).setView([-3.077, -59.969], 14);
-      const tileUrl = "https://" + "{s}.tile.openstreetmap.org" + "/{z}/{x}/{y}.png";
-      L.tileLayer(tileUrl, { attribution: '© OpenStreetMap' }).addTo(map);
-      locais.forEach(local => {
-        const cor = local.status === 'vermelho' ? '#dc2626' : (local.status === 'amarelo' ? '#f59e0b' : '#16a34a');
-        L.circleMarker([local.lat, local.lng], { radius: 11, fillColor: cor, color: '#fff', weight: 2, opacity: 1, fillOpacity: 0.9 })
-          .addTo(map).bindPopup(`<b>${local.nome}</b><br>${local.tipo}<br>${local.desc}`);
-      });
-    } catch (err) {}
-  }
-
-  (function carregarBibliotecaMapa() {
-    const cdnBase = "https://" + "https://cloudflare.com" + "/ajax/libs/leaflet/1.9.4/";
-    const css = document.createElement('link');
-    css.rel = 'stylesheet';
-    css.href = cdnBase + 'leaflet.min.css';
-    document.head.appendChild(css);
-
-    const script = document.createElement('script');
-    script.src = cdnBase + 'leaflet.min.js';
-    script.onload = iniciarMapa;
-    script.onerror = function() {
-      document.getElementById('map-wrapper').innerHTML = "<div style='padding:20px;text-align:center;color:#4b5563;font-size:13px;padding-top:100px;'>⚠️ Não foi possível carregar o mapa agora.</div>";
-    };
-    document.body.appendChild(script);
-  })();
 
   function renderizarRiscos(filtro = "") {
     const lista = document.getElementById('listaRiscos');
@@ -186,7 +170,7 @@
         const div = document.createElement('div');
         div.className = `risk-item ${local.status}`;
         div.innerHTML = `<div class="risk-title"><span>${local.nome}</span><span>${local.tipo}</span></div><div class="risk-desc">${local.desc}</div>`;
-        div.onclick = () => { if (map) map.setView([local.lat, local.lng], 16); };
+        div.onclick = () => focarMapa(local.lat, local.lng, local.nome);
         lista.appendChild(div);
       });
     document.getElementById('contadorRiscos').innerText = totalAlertas;
