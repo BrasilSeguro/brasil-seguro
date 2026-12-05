@@ -12,8 +12,9 @@
     header h1 { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
     header span { font-size: 11px; background: rgba(255,255,255,0.2); padding: 3px 8px; border-radius: 12px; }
     .container { max-width: 500px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
-    .search-box { background: white; border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; gap: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .search-box { background: white; border-radius: 12px; padding: 8px 12px; display: flex; align-items: center; gap: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
     .search-box input { border: none; outline: none; width: 100%; font-size: 15px; }
+    .search-btn { background: #14532d; color: white; border: none; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
     .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .card { background: white; border-radius: 14px; padding: 12px 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
     .card-label { font-size: 12px; color: #6b7280; margin-bottom: 4px; }
@@ -66,7 +67,8 @@
 <div class="container">
   <div class="search-box">
     <span>🔍</span>
-    <input type="text" id="searchInput" placeholder="Filtrar status de monitoramento..." onkeyup="filtrarLocais()">
+    <input type="search" id="searchInput" enterkeyhint="search" placeholder="Pesquisar rua, bairro ou cidade no mapa..." onkeydown="if(event.key==='Enter'){event.preventDefault();buscarNoMapa();}">
+    <button type="button" class="search-btn" onclick="buscarNoMapa()">Ir</button>
   </div>
   <div class="info-grid">
     <div class="card">
@@ -118,7 +120,7 @@
     </div>
     <div id="listaComentarios"></div>
   </div>
-  <footer>Desenvolvido por HAMC SERVICE • Versão 2.3 (Brasil • Piloto Novo Aleixo)</footer>
+  <footer>Desenvolvido por HAMC SERVICE • Versão 2.5 (Brasil • Piloto Novo Aleixo)</footer>
 </div>
 <script>
   const LAT_NOVO_ALEIXO = -3.0770;
@@ -131,10 +133,10 @@
   let map = null;
   let circuloRadar = null;
   let marcadorCentro = null;
+  let marcadorBusca = null;
 
   function iniciarMapaInterativo() {
     if (typeof L === 'undefined') return;
-    // Mapa livre para navegar pelo Brasil inteiro, abrindo focado no Novo Aleixo
     map = L.map('map', { zoomControl: true }).setView([LAT_NOVO_ALEIXO, LNG_NOVO_ALEIXO], 14);
     const tileUrl = "https://" + "{s}.tile.openstreetmap.org" + "/{z}/{x}/{y}.png";
     L.tileLayer(tileUrl, { maxZoom: 19 }).addTo(map);
@@ -163,8 +165,35 @@
     document.body.appendChild(script);
   })();
 
+  async function buscarNoMapa() {
+    const input = document.getElementById('searchInput');
+    const termo = input.value.trim();
+    if (!termo) return;
+    input.blur();
+
+    try {
+      const urlBusca = "https://" + "nominatim.openstreetmap.org" + "/search?format=json&limit=1&q=" + encodeURIComponent(termo + ", Brasil");
+      const resp = await fetch(urlBusca);
+      const resultados = await resp.json();
+      if (resultados && resultados.length > 0 && map) {
+        const lat = parseFloat(resultados[0].lat);
+        const lon = parseFloat(resultados[0].lon);
+        const nomeLocal = resultados[0].display_name.split(',')[0];
+        map.setView([lat, lon], 15);
+        if (marcadorBusca) map.removeLayer(marcadorBusca);
+        marcadorBusca = L.marker([lat, lon]).addTo(map)
+          .bindPopup(`<b>📍 ${nomeLocal}</b><br><small>Local encontrado (Monitoramento ativo apenas no Novo Aleixo)</small>`).openPopup();
+      } else {
+        alert("Local não encontrado no mapa. Tente digitar o nome da rua ou cidade.");
+      }
+    } catch (e) {
+      alert("Não foi possível buscar este endereço agora.");
+    }
+  }
+
   function voltarNovoAleixo() {
     if (map) {
+      if (marcadorBusca) { map.removeLayer(marcadorBusca); marcadorBusca = null; }
       map.setView([LAT_NOVO_ALEIXO, LNG_NOVO_ALEIXO], 14);
       if (marcadorCentro) marcadorCentro.openPopup();
     }
@@ -243,13 +272,13 @@
     renderizarLista();
   }
 
-  function renderizarLista(filtro = "") {
+  function renderizarLista() {
     const lista = document.getElementById('listaRiscos');
     lista.innerHTML = "";
     let alertasAtivos = 0;
     let nivelMaximo = "verde";
 
-    pontosMonitorados.filter(p => p.nome.toLowerCase().includes(filtro.toLowerCase()) || p.desc.toLowerCase().includes(filtro.toLowerCase())).forEach(ponto => {
+    pontosMonitorados.forEach(ponto => {
       if (ponto.status !== "verde") alertasAtivos++;
       if (ponto.status === "vermelho") nivelMaximo = "vermelho";
       else if (ponto.status === "amarelo" && nivelMaximo !== "vermelho") nivelMaximo = "amarelo";
@@ -271,11 +300,11 @@
   sincronizarClimaReal();
   setInterval(sincronizarClimaReal, 300000);
 
-  function filtrarLocais() { renderizarLista(document.getElementById('searchInput').value); }
   function toggleRiscos() { const el = document.getElementById('listaRiscos'); el.style.display = el.style.display === 'none' ? 'flex' : 'none'; }
   function toggleClima() { document.getElementById('detalhesClima').classList.toggle('open'); }
 
-  const FIREBASE_URL = "";
+  // Banco de Dados Público Ativo (Firebase HAMC SERVICE)
+  const FIREBASE_URL = "https://" + "https://firebaseio.com";
   const SENHA_ADMIN = "hamc2026";
   let modoAdmin = false;
   let comentarios = [];
@@ -300,20 +329,12 @@
   }
 
   async function carregarComentarios() {
-    if (FIREBASE_URL) {
-      try {
-        const resp = await fetch(FIREBASE_URL + "/comentarios.json");
-        const dados = await resp.json();
-        comentarios = dados ? Object.keys(dados).map(k => ({ firebaseKey: k, ...dados[k] })).reverse() : [];
-        renderizarComentarios();
-        return;
-      } catch (e) {}
-    }
     try {
-      const salvos = localStorage.getItem('brasil_seguro_comentarios_v2');
-      comentarios = salvos ? JSON.parse(salvos) : [];
+      const resp = await fetch(FIREBASE_URL + "/comentarios.json");
+      const dados = await resp.json();
+      comentarios = dados ? Object.keys(dados).map(k => ({ firebaseKey: k, ...dados[k] })).reverse() : [];
+      renderizarComentarios();
     } catch (e) {}
-    renderizarComentarios();
   }
 
   function renderizarComentarios() {
@@ -326,7 +347,7 @@
     comentarios.forEach(c => {
       const div = document.createElement('div');
       div.className = 'comment-item';
-      const botaoApagar = modoAdmin ? `<button type="button" class="delete-btn" onclick="apagarComentario('${c.firebaseKey || c.id}')">🗑️</button>` : "";
+      const botaoApagar = modoAdmin ? `<button type="button" class="delete-btn" onclick="apagarComentario('${c.firebaseKey}')">🗑️</button>` : "";
       div.innerHTML = `<div><div class="comment-meta">Morador • ${c.data}</div><div class="comment-text">${c.texto}</div></div>${botaoApagar}`;
       container.appendChild(div);
     });
@@ -340,34 +361,24 @@
     const novo = { id: Date.now(), texto: input.value.trim(), data: dataFormatada };
     input.value = "";
 
-    if (FIREBASE_URL) {
-      try {
-        await fetch(FIREBASE_URL + "/comentarios.json", { method: "POST", body: JSON.stringify(novo) });
-        carregarComentarios();
-        return;
-      } catch (e) {}
+    try {
+      await fetch(FIREBASE_URL + "/comentarios.json", { method: "POST", body: JSON.stringify(novo) });
+      carregarComentarios();
+    } catch (e) {
+      alert("Erro ao enviar comentário. Verifique sua conexão.");
     }
-    comentarios.unshift(novo);
-    try { localStorage.setItem('brasil_seguro_comentarios_v2', JSON.stringify(comentarios)); } catch (e) {}
-    renderizarComentarios();
   }
 
-  async function apagarComentario(id) {
+  async function apagarComentario(firebaseKey) {
     if (!modoAdmin) return;
-    if (FIREBASE_URL) {
-      try {
-        await fetch(FIREBASE_URL + "/comentarios/" + id + ".json", { method: "DELETE" });
-        carregarComentarios();
-        return;
-      } catch (e) {}
-    }
-    comentarios = comentarios.filter(c => String(c.id) !== String(id));
-    try { localStorage.setItem('brasil_seguro_comentarios_v2', JSON.stringify(comentarios)); } catch (e) {}
-    renderizarComentarios();
+    try {
+      await fetch(FIREBASE_URL + "/comentarios/" + firebaseKey + ".json", { method: "DELETE" });
+      carregarComentarios();
+    } catch (e) {}
   }
 
   carregarComentarios();
-  if (FIREBASE_URL) setInterval(carregarComentarios, 10000);
+  setInterval(carregarComentarios, 8000);
 </script>
 </body>
 </html>
