@@ -120,7 +120,7 @@
     </div>
     <div id="listaComentarios"></div>
   </div>
-  <footer>Desenvolvido por HAMC SERVICE • Versão 2.5 (Brasil • Piloto Novo Aleixo)</footer>
+  <footer>Desenvolvido por HAMC SERVICE • Versão 2.6 (Brasil • Piloto Novo Aleixo)</footer>
 </div>
 <script>
   const LAT_NOVO_ALEIXO = -3.0770;
@@ -184,10 +184,10 @@
         marcadorBusca = L.marker([lat, lon]).addTo(map)
           .bindPopup(`<b>📍 ${nomeLocal}</b><br><small>Local encontrado (Monitoramento ativo apenas no Novo Aleixo)</small>`).openPopup();
       } else {
-        alert("Local não encontrado no mapa. Tente digitar o nome da rua ou cidade.");
+        mostrarAvisoApp("Local não encontrado no mapa.", true);
       }
     } catch (e) {
-      alert("Não foi possível buscar este endereço agora.");
+      mostrarAvisoApp("Não foi possível buscar este endereço agora.", true);
     }
   }
 
@@ -303,7 +303,21 @@
   function toggleRiscos() { const el = document.getElementById('listaRiscos'); el.style.display = el.style.display === 'none' ? 'flex' : 'none'; }
   function toggleClima() { document.getElementById('detalhesClima').classList.toggle('open'); }
 
-  // Banco de Dados Público Ativo (Firebase HAMC SERVICE)
+  function mostrarAvisoApp(texto, erro = false) {
+    let box = document.getElementById('toastBrasilSeguro');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'toastBrasilSeguro';
+      box.style.cssText = "position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#14532d;color:white;padding:12px 18px;border-radius:12px;font-size:13px;font-weight:600;box-shadow:0 4px 15px rgba(0,0,0,0.3);z-index:9999;max-width:90%;text-align:center;";
+      document.body.appendChild(box);
+    }
+    box.style.background = erro ? "#b91c1c" : "#14532d";
+    box.innerText = "🛡️ Brasil Seguro: " + texto;
+    box.style.display = "block";
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => { box.style.display = "none"; }, 3500);
+  }
+
   const FIREBASE_URL = "https://" + "https://firebaseio.com";
   const SENHA_ADMIN = "hamc2026";
   let modoAdmin = false;
@@ -315,22 +329,25 @@
       document.getElementById('btnAdmin').classList.remove('active');
       document.getElementById('btnAdmin').innerText = "🔒 Admin";
       renderizarComentarios();
+      mostrarAvisoApp("Modo administrador desativado.");
       return;
     }
-    const senha = prompt("Digite a senha de administrador da HAMC SERVICE:");
+    const senha = prompt("🛡️ Brasil Seguro • Senha de Administrador:");
     if (senha === SENHA_ADMIN) {
       modoAdmin = true;
       document.getElementById('btnAdmin').classList.add('active');
       document.getElementById('btnAdmin').innerText = "🔓 Admin Ativo";
       renderizarComentarios();
+      mostrarAvisoApp("Modo administrador ativado!");
     } else if (senha !== null) {
-      alert("Senha incorreta.");
+      mostrarAvisoApp("Senha incorreta.", true);
     }
   }
 
   async function carregarComentarios() {
     try {
       const resp = await fetch(FIREBASE_URL + "/comentarios.json");
+      if (!resp.ok) return;
       const dados = await resp.json();
       comentarios = dados ? Object.keys(dados).map(k => ({ firebaseKey: k, ...dados[k] })).reverse() : [];
       renderizarComentarios();
@@ -362,10 +379,16 @@
     input.value = "";
 
     try {
-      await fetch(FIREBASE_URL + "/comentarios.json", { method: "POST", body: JSON.stringify(novo) });
+      const resp = await fetch(FIREBASE_URL + "/comentarios.json", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(novo)
+      });
+      if (!resp.ok) throw new Error("Permissão");
+      mostrarAvisoApp("Relato publicado com sucesso!");
       carregarComentarios();
     } catch (e) {
-      alert("Erro ao enviar comentário. Verifique sua conexão.");
+      mostrarAvisoApp("Verifique as Regras no Firebase (read/write: true).", true);
     }
   }
 
@@ -373,6 +396,7 @@
     if (!modoAdmin) return;
     try {
       await fetch(FIREBASE_URL + "/comentarios/" + firebaseKey + ".json", { method: "DELETE" });
+      mostrarAvisoApp("Comentário removido.");
       carregarComentarios();
     } catch (e) {}
   }
