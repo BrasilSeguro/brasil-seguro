@@ -4,8 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Brasil Seguro - Radar de Chuvas e Riscos em Tempo Real</title>
-  <link rel="stylesheet" href="https://unpkg.com" />
-  <script src="https://unpkg.com"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
     input, textarea, .comment-text { -webkit-user-select: text; user-select: text; }
@@ -64,7 +62,6 @@
     footer { text-align: center; font-size: 12px; color: #6b7280; margin-top: 16px; font-weight: 600; }
   </style>
 </head>
-  
 <body>
 <header>
   <h1>🛡️ Brasil Seguro</h1>
@@ -101,14 +98,12 @@
     </div>
     <div class="map-overlay-tag" id="mapTag">🛰️ Radar Satélite Ativo • Brasil</div>
   </div>
-
   <div class="legend-bar">
     <div class="legend-item"><span class="dot" style="background:#22c55e;"></span> Seguro</div>
     <div class="legend-item"><span class="dot" style="background:#2563eb;"></span> Chovendo</div>
     <div class="legend-item"><span class="dot" style="background:#f59e0b;"></span> Vai Chover</div>
     <div class="legend-item"><span class="dot" style="background:#ef4444;"></span> Risco Real</div>
   </div>
-
   <div>
     <div class="risk-header" id="riskHeader" onclick="toggleRiscos()">
       <span id="riskHeaderTitle">✅ Monitoramento Geral</span>
@@ -133,10 +128,11 @@
       <button type="button" onclick="adicionarComentario()">Enviar</button>
     </div>
     <div id="listaComentarios"></div>
+    
   </div>
-  <footer>Desenvolvido por HAMC SERVICE • Versão 3.1 (Brasil)</footer>
+  <footer>Desenvolvido por HAMC SERVICE • Versão 3.2 (Brasil)</footer>
 </div>
-<script>
+  <script>
   const LAT_PADRAO = -3.0770;
   const LNG_PADRAO = -59.9690;
 
@@ -156,54 +152,51 @@
   let marcadorCentro = null;
   let camadaRainViewer = null;
 
+  (function carregarLeaflet() {
+    const base = "https://" + "https://unpkg.com";
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = base + 'leaflet.css';
+    document.head.appendChild(css);
+
+    const script = document.createElement('script');
+    script.src = base + 'leaflet.js';
+    script.onload = function() {
+      iniciarMapaInterativo();
+      sincronizarClimaERiscos();
+    };
+    document.body.appendChild(script);
+  })();
+
   function iniciarMapaInterativo() {
     if (typeof L === 'undefined') return;
     map = L.map('map', { zoomControl: true }).setView([localAtual.lat, localAtual.lng], 13);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(map);
+    const osm = "https://" + "{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+    L.tileLayer(osm, { maxZoom: 19 }).addTo(map);
 
     circuloRadar = L.circle([localAtual.lat, localAtual.lng], {
       radius: 1500, color: '#16a34a', fillColor: '#22c55e', fillOpacity: 0.18, weight: 2
     }).addTo(map);
 
     marcadorCentro = L.marker([localAtual.lat, localAtual.lng]).addTo(map)
-      .bindPopup(`<b>🟢 ${localAtual.nome}</b><br>Monitorado em tempo real.`);
+      .bindPopup("<b>🟢 " + localAtual.nome + "</b><br>Monitorado em tempo real.");
 
     carregarRadarRainViewer();
   }
 
   async function carregarRadarRainViewer() {
     try {
-      const resp = await fetch("https://rainviewer.com");
+      const apiRv = "https://" + "https://rainviewer.com";
+      const resp = await fetch(apiRv);
       const data = await resp.json();
       if (data && data.radar && data.radar.past && data.radar.past.length > 0) {
         const ultimoFrame = data.radar.past[data.radar.past.length - 1];
         if (camadaRainViewer && map) map.removeLayer(camadaRainViewer);
-        camadaRainViewer = L.tileLayer(`https://rainviewer.com${ultimoFrame.path}/256/{z}/{x}/{y}/2/1_1.png`, {
-          opacity: 0.65,
-          zIndex: 500
-        }).addTo(map);
+        const tileRv = "https://" + "https://rainviewer.com" + ultimoFrame.path + "/256/{z}/{x}/{y}/2/1_1.png";
+        camadaRainViewer = L.tileLayer(tileRv, { opacity: 0.65, zIndex: 500 }).addTo(map);
       }
     } catch (e) {}
   }
-
-    async function carregarRadarRainViewer() {
-    try {
-      const resp = await fetch("https://rainviewer.com");
-      const data = await resp.json();
-      if (data && data.radar && data.radar.past && data.radar.past.length > 0) {
-        const ultimoFrame = data.radar.past[data.radar.past.length - 1];
-        if (camadaRainViewer && map) map.removeLayer(camadaRainViewer);
-        camadaRainViewer = L.tileLayer(`https://rainviewer.com${ultimoFrame.path}/256/{z}/{x}/{y}/2/1_1.png`, {
-          opacity: 0.65,
-          zIndex: 500
-        }).addTo(map);
-      }
-    } catch (e) {}
-  }
-
-  iniciarMapaInterativo();
-  sincronizarClimaERiscos();
-  
 
   function gerarChaveRegiao(texto) {
     return texto
@@ -214,15 +207,15 @@
   }
 
   async function buscarNoMapa() {
-    const input = document.getElementById('searchIn
+    const input = document.getElementById('searchInput');
     const termo = input.value.trim();
     if (!termo) return;
     input.blur();
 
     mostrarAvisoApp("Buscando local no Brasil...");
     try {
-      const urlBusca = "https://openstreetmap.org" + encodeURIComponent(termo + ", Brasil");
-      const resp = await fetch(urlBusca);
+      const apiNom = "https://" + "nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=1&q=" + encodeURIComponent(termo + ", Brasil");
+      const resp = await fetch(apiNom);
       const resultados = await resp.json();
       if (resultados && resultados.length > 0 && map) {
         const item = resultados[0];
@@ -232,7 +225,7 @@
         const cidade = addr.city || addr.town || addr.village || addr.municipality || item.display_name.split(',')[0];
         const bairro = addr.suburb || addr.neighbourhood || "";
 
-        localAtual.nome = bairro ? `${bairro}, ${cidade}` : cidade;
+        localAtual.nome = bairro ? (bairro + ", " + cidade) : cidade;
         localAtual.regiaoChat = cidade;
         localAtual.lat = lat;
         localAtual.lng = lon;
@@ -241,8 +234,8 @@
         circuloRadar.setLatLng([lat, lon]);
         marcadorCentro.setLatLng([lat, lon]);
 
-        document.getElementById('labelClimaLocal').innerText = `Clima • ${cidade}`;
-        document.getElementById('chatRegiaoTag').innerText = `📍 ${cidade}`;
+        document.getElementById('labelClimaLocal').innerText = "Clima • " + cidade;
+        document.getElementById('chatRegiaoTag').innerText = "📍 " + cidade;
 
         await sincronizarClimaERiscos();
         carregarComentarios();
@@ -287,9 +280,9 @@
     else if (localAtual.status === 'amarelo') cor = '#f59e0b';
 
     circuloRadar.setStyle({ color: cor, fillColor: cor });
-    marcadorCentro.setPopupContent(`<b>${localAtual.emoji} ${localAtual.nome}</b><br>Status: <b>${localAtual.tituloStatus}</b><br>${localAtual.desc}`);
+    marcadorCentro.setPopupContent("<b>" + localAtual.emoji + " " + localAtual.nome + "</b><br>Status: <b>" + localAtual.tituloStatus + "</b><br>" + localAtual.desc);
   }
-    function atualizarRelogio() {
+      function atualizarRelogio() {
     const agora = new Date();
     document.getElementById('relogio').innerText = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
     document.getElementById('dataAtual').innerText = agora.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
@@ -299,10 +292,10 @@
 
   async function sincronizarClimaERiscos() {
     try {
-      const urlClima = `https://open-meteo.com{localAtual.lat}&longitude=${localAtual.lng}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,wind_speed_10m&hourly=precipitation_probability&timezone=America%2FSao_Paulo&forecast_days=1`;
-      const urlAr = `https://open-meteo.com{localAtual.lat}&longitude=${localAtual.lng}&current=us_aqi`;
+      const apiClima = "https://" + "https://open-meteo.com" + localAtual.lat + "&longitude=" + localAtual.lng + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,wind_speed_10m&hourly=precipitation_probability&timezone=America%2FSao_Paulo&forecast_days=1";
+      const apiAr = "https://" + "https://open-meteo.com" + localAtual.lat + "&longitude=" + localAtual.lng + "&current=us_aqi";
 
-      const [respClima, respAr] = await Promise.all([fetch(urlClima), fetch(urlAr)]);
+      const [respClima, respAr] = await Promise.all([fetch(apiClima), fetch(apiAr)]);
       const dadosClima = await respClima.json();
       const dadosAr = await respAr.json();
 
@@ -322,22 +315,22 @@
           const prob = dadosClima.hourly.precipitation_probability[i] || 0;
           if (prob > chanceProxima) {
             chanceProxima = prob;
-            horaChuvaPrevista = `${String(i).padStart(2, '0')}:00`;
+            horaChuvaPrevista = String(i).padStart(2, '0') + ":00";
           }
         }
       }
 
-      document.getElementById('tempAtual').innerText = `${temp}°C`;
+      document.getElementById('tempAtual').innerText = temp + "°C";
 
       if (chuvaMm >= 5.0 || vento >= 45 || qualidadeAr >= 150) {
         localAtual.status = "vermelho";
         localAtual.emoji = "🔴";
         if (qualidadeAr >= 150) {
           localAtual.tituloStatus = "Ar Crítico / Fumaça";
-          localAtual.desc = `Qualidade do ar perigosa (Índice ${qualidadeAr}). Evite exposição ao ar livre!`;
+          localAtual.desc = "Qualidade do ar perigosa (Índice " + qualidadeAr + "). Evite exposição ao ar livre!";
         } else {
           localAtual.tituloStatus = "Risco de Alagamento / Temporal";
-          localAtual.desc = `Chuva intensa (${chuvaMm} mm/h) ou ventos fortes (${vento} km/h). Risco de alagamento e desabamento!`;
+          localAtual.desc = "Chuva intensa (" + chuvaMm + " mm/h) ou ventos fortes (" + vento + " km/h). Risco de alagamento!";
         }
         document.getElementById('weatherIcon').innerText = "⛈️";
         document.getElementById('climaStatus').innerText = "ALERTA VERMELHO";
@@ -345,33 +338,32 @@
         localAtual.status = "azul";
         localAtual.emoji = "🔵";
         localAtual.tituloStatus = "Chovendo Agora";
-        localAtual.desc = `Chuva registrada na região (${chuvaMm} mm/h). Pistas molhadas.`;
+        localAtual.desc = "Chuva registrada na região (" + chuvaMm + " mm/h). Pistas molhadas.";
         document.getElementById('weatherIcon').innerText = "🌧️";
-        document.getElementById('climaStatus').innerText = `Chovendo (${chuvaMm}mm)`;
+        document.getElementById('climaStatus').innerText = "Chovendo (" + chuvaMm + "mm)";
       } else if (chanceProxima >= 85) {
         localAtual.status = "amarelo";
         localAtual.emoji = "🟡";
         localAtual.tituloStatus = "Previsão de Chuva Confirmada";
-        localAtual.desc = `Alta certeza de chuva (${chanceProxima}%) prevista por volta das ${horaChuvaPrevista}.`;
+        localAtual.desc = "Alta certeza de chuva (" + chanceProxima + "%) prevista por volta das " + horaChuvaPrevista + ".";
         document.getElementById('weatherIcon').innerText = "🌦️";
-        document.getElementById('climaStatus').innerText = `Chuva às ${horaChuvaPrevista}`;
+        document.getElementById('climaStatus').innerText = "Chuva às " + horaChuvaPrevista;
       } else {
         localAtual.status = "verde";
         localAtual.emoji = "🟢";
         localAtual.tituloStatus = "Sem Chuva • Seguro";
         localAtual.desc = "Nenhuma chuva ou risco ambiental detectado neste momento.";
         document.getElementById('weatherIcon').innerText = "⛅";
-        document.getElementById('climaStatus').innerText = `Seguro (${chanceProxima}% chuva)`;
+        document.getElementById('climaStatus').innerText = "Seguro (" + chanceProxima + "% chuva)";
       }
 
       let statusArTexto = qualidadeAr <= 50 ? "Boa 🟢" : (qualidadeAr <= 100 ? "Moderada 🟡" : "Ruim/Crítica 🔴");
-      document.getElementById('detalhesClima').innerHTML = `
-        <strong>📍 Região:</strong> ${localAtual.nome}<br>
-        <strong>🌡️ Temperatura:</strong> ${temp}°C (Sensação: ${sensacao}°C)<br>
-        <strong>🌧️ Chuva Atual:</strong> ${chuvaMm} mm/h | <strong>Previsão (3h):</strong> ${chanceProxima}%<br>
-        <strong>😷 Qualidade do Ar:</strong> ${statusArTexto} (Índice AQI: ${qualidadeAr})<br>
-        <strong>💧 Umidade:</strong> ${umidade}% | <strong>💨 Vento:</strong> ${vento} km/h
-      `;
+      document.getElementById('detalhesClima').innerHTML =
+        "<strong>📍 Região:</strong> " + localAtual.nome + "<br>" +
+        "<strong>🌡️ Temperatura:</strong> " + temp + "°C (Sensação: " + sensacao + "°C)<br>" +
+        "<strong>🌧️ Chuva Atual:</strong> " + chuvaMm + " mm/h | <strong>Previsão (3h):</strong> " + chanceProxima + "%<br>" +
+        "<strong>😷 Qualidade do Ar:</strong> " + statusArTexto + " (Índice AQI: " + qualidadeAr + ")<br>" +
+        "<strong>💧 Umidade:</strong> " + umidade + "% | <strong>💨 Vento:</strong> " + vento + " km/h";
     } catch (e) {
       document.getElementById('climaStatus').innerText = "Erro de conexão";
     }
@@ -385,15 +377,15 @@
     const alertasAtivos = localAtual.status !== "verde" ? 1 : 0;
 
     const div = document.createElement('div');
-    div.className = `risk-item ${localAtual.status}`;
-    div.innerHTML = `<div class="risk-title"><span>${localAtual.nome}</span><span>${localAtual.emoji} ${localAtual.tituloStatus}</span></div><div class="risk-desc">${localAtual.desc}</div>`;
+    div.className = "risk-item " + localAtual.status;
+    div.innerHTML = "<div class='risk-title'><span>" + localAtual.nome + "</span><span>" + localAtual.emoji + " " + localAtual.tituloStatus + "</span></div><div class='risk-desc'>" + localAtual.desc + "</div>";
     div.onclick = () => { if (map) map.setView([localAtual.lat, localAtual.lng], 14); };
     lista.appendChild(div);
 
     const header = document.getElementById('riskHeader');
     const title = document.getElementById('riskHeaderTitle');
-    header.className = "risk-header" + (localAtual.status !== "verde" ? ` alerta-${localAtual.status}` : "");
-    title.innerText = alertasAtivos > 0 ? `⚠️ Status: ${localAtual.tituloStatus}` : "✅ Área Sem Riscos Agora";
+    header.className = "risk-header" + (localAtual.status !== "verde" ? (" alerta-" + localAtual.status) : "");
+    title.innerText = alertasAtivos > 0 ? ("⚠️ Status: " + localAtual.tituloStatus) : "✅ Área Sem Riscos Agora";
     document.getElementById('contadorRiscos').innerText = alertasAtivos;
   }
 
@@ -420,14 +412,14 @@
     window._toastTimer = setTimeout(() => { box.style.display = "none"; }, 3500);
   }
 
-  // COLOQUE SEU LINK REAL DO FIREBASE AQUI:
-  const FIREBASE_URL = "https://firebaseio.com";
+  // TROQUE "SEU-PROJETO" PELO NOME REAL DO SEU PROJETO FIREBASE:
+  const FIREBASE_URL = "https://" + "https://firebaseio.com";
   let comentarios = [];
   let ultimoEnvio = 0;
 
   function mensagemPermitida(texto) {
     const lower = texto.toLowerCase();
-    const bloqueados = ["http://", "https://", "www.", ".com", ".br", "pix", "ganhe dinheiro", "aposta", "tigrinho", "cassino", "porra", "caralho", "puta", "fdp", "arrombado"];
+    const bloqueados = ["http", "www.", ".com", ".br", "pix", "ganhe dinheiro", "aposta", "tigrinho", "cassino", "porra", "caralho", "puta", "fdp", "arrombado"];
     for (let termo of bloqueados) {
       if (lower.includes(termo)) return false;
     }
@@ -437,7 +429,7 @@
   async function carregarComentarios() {
     const chave = gerarChaveRegiao(localAtual.regiaoChat);
     try {
-      const resp = await fetch(`${FIREBASE_URL}/comentarios/${chave}.json`);
+      const resp = await fetch(FIREBASE_URL + "/comentarios/" + chave + ".json");
       if (!resp.ok) return;
       const dados = await resp.json();
       comentarios = dados ? Object.keys(dados).map(k => ({ firebaseKey: k, ...dados[k] })).reverse() : [];
@@ -449,7 +441,7 @@
     const container = document.getElementById('listaComentarios');
     container.innerHTML = "";
     if (comentarios.length === 0) {
-      container.innerHTML = `<div style='font-size:13px;color:#6b7280;text-align:center;padding:10px 0;'>Nenhum relato em <b>${localAtual.regiaoChat}</b> ainda. Seja o primeiro morador a informar!</div>`;
+      container.innerHTML = "<div style='font-size:13px;color:#6b7280;text-align:center;padding:10px 0;'>Nenhum relato em <b>" + localAtual.regiaoChat + "</b> ainda. Seja o primeiro morador a informar!</div>";
       return;
     }
     comentarios.forEach(c => {
@@ -457,7 +449,7 @@
       div.className = 'comment-item';
       const metaDiv = document.createElement('div');
       metaDiv.className = 'comment-meta';
-      metaDiv.textContent = `${c.local || localAtual.regiaoChat} • ${c.data}`;
+      metaDiv.textContent = (c.local || localAtual.regiaoChat) + " • " + c.data;
 
       const textDiv = document.createElement('div');
       textDiv.className = 'comment-text';
@@ -480,7 +472,7 @@
     }
 
     if (!mensagemPermitida(texto)) {
-      mostrarAvisoApp("Mensagem bloqueada pelo filtro (sem links ou palavras proibidas).", true);
+      mostrarAvisoApp("Mensagem bloqueada pelo filtro.", true);
       return;
     }
 
@@ -491,22 +483,20 @@
     input.value = "";
 
     try {
-      const resp = await fetch(`${FIREBASE_URL}/comentarios/${chave}.json`, {
+      const resp = await fetch(FIREBASE_URL + "/comentarios/" + chave + ".json", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(novo)
       });
-      if (!resp.ok) throw new Error("Permissão");
-      ultimoEnvio = Date.now();
-        mostrarAvisoApp("Relato publicado em " + localAtual.regiaoChat + "!");
-      carregarComentarios();
-    } catch (e) {
-      mostrarAvisoApp("Configure seu link do Firebase no código.", true);
-    }
-  }
-
-  carregarComentarios();
-  setInterval(carregarComentarios, 8000);
-</script>
-</body>
-</html>
+    if (!resp.ok) throw new Error("Permissão");
+ultimoEnvio = Date.now();
+mostrarAvisoApp("Relato publicado em " + localAtual.regiaoChat + "!");
+carregarComentarios();
+} catch (e) {
+mostrarAvisoApp("Configure seu link do Firebase no código.", true);
+}
+}
+carregarComentarios();
+setInterval(carregarComentarios, 8000);
+    
+                                    
