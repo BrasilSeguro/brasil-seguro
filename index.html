@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Brasil Seguro - Radar de Chuvas e Riscos em Tempo Real</title>
+  <title>Brasil Seguro - Monitoramento de Chuvas e Riscos em Tempo Real</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
     input, textarea, .comment-text { -webkit-user-select: text; user-select: text; }
@@ -56,16 +56,17 @@
     .comment-form { display: flex; gap: 8px; margin-bottom: 12px; }
     .comment-form input { flex: 1; padding: 10px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 14px; }
     .comment-form button { background: #14532d; color: white; border: none; padding: 0 14px; border-radius: 10px; font-weight: 600; cursor: pointer; }
-    .comment-item { border-top: 1px solid #f3f4f6; padding: 10px 0; }
+    .comment-item { border-top: 1px solid #f3f4f6; padding: 10px 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .comment-meta { font-size: 11px; color: #6b7280; margin-bottom: 2px; }
     .comment-text { font-size: 14px; color: #111827; word-break: break-word; }
+    .delete-own-btn { background: #fee2e2; color: #dc2626; border: none; border-radius: 8px; padding: 5px 8px; font-size: 11px; font-weight: 600; cursor: pointer; flex-shrink: 0; }
     footer { text-align: center; font-size: 12px; color: #6b7280; margin-top: 16px; font-weight: 600; }
   </style>
 </head>
 <body>
 <header>
   <h1>🛡️ Brasil Seguro</h1>
-  <span>Radar Nacional</span>
+  <span>Monitor Nacional</span>
 </header>
 <div class="container">
   <div class="search-box">
@@ -96,7 +97,7 @@
       <button type="button" class="map-btn" id="btnExpandir" onclick="alternarMapaGrande()">⛶ Expandir Mapa</button>
       <button type="button" class="map-btn green" onclick="voltarManaus()">🎯 Manaus</button>
     </div>
-    <div class="map-overlay-tag" id="mapTag">🛰️ Radar Satélite Ativo • Brasil</div>
+    <div class="map-overlay-tag" id="mapTag">🇧🇷 Monitoramento Ativo • Brasil</div>
   </div>
   <div class="legend-bar">
     <div class="legend-item"><span class="dot" style="background:#22c55e;"></span> Seguro</div>
@@ -128,11 +129,10 @@
       <button type="button" onclick="adicionarComentario()">Enviar</button>
     </div>
     <div id="listaComentarios"></div>
-    
   </div>
-  <footer>Desenvolvido por HAMC SERVICE • Versão 3.2 (Brasil)</footer>
+  <footer>Desenvolvido por HAMC SERVICE • Versão 4.2 (Brasil)</footer>
 </div>
-  <script>
+<script>
   const LAT_PADRAO = -3.0770;
   const LNG_PADRAO = -59.9690;
 
@@ -150,10 +150,9 @@
   let map = null;
   let circuloRadar = null;
   let marcadorCentro = null;
-  let camadaRainViewer = null;
 
   (function carregarLeaflet() {
-    const base = "https://" + "https://unpkg.com";
+    const base = "https://" + "unpkg.com/leaflet@1.9.4/dist/";
     const css = document.createElement('link');
     css.rel = 'stylesheet';
     css.href = base + 'leaflet.css';
@@ -170,32 +169,27 @@
 
   function iniciarMapaInterativo() {
     if (typeof L === 'undefined') return;
-    map = L.map('map', { zoomControl: true }).setView([localAtual.lat, localAtual.lng], 13);
+    const limitesBrasil = L.latLngBounds(
+      L.latLng(-34.5, -74.8),
+      L.latLng(6.0, -33.5)
+    );
+
+    map = L.map('map', {
+      zoomControl: true,
+      minZoom: 4,
+      maxBounds: limitesBrasil,
+      maxBoundsViscosity: 1.0
+    }).setView([localAtual.lat, localAtual.lng], 13);
+
     const osm = "https://" + "{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
     L.tileLayer(osm, { maxZoom: 19 }).addTo(map);
 
     circuloRadar = L.circle([localAtual.lat, localAtual.lng], {
-      radius: 1500, color: '#16a34a', fillColor: '#22c55e', fillOpacity: 0.18, weight: 2
+      radius: 1500, color: '#16a34a', fillColor: '#22c55e', fillOpacity: 0.22, weight: 2
     }).addTo(map);
 
     marcadorCentro = L.marker([localAtual.lat, localAtual.lng]).addTo(map)
       .bindPopup("<b>🟢 " + localAtual.nome + "</b><br>Monitorado em tempo real.");
-
-    carregarRadarRainViewer();
-  }
-
-  async function carregarRadarRainViewer() {
-    try {
-      const apiRv = "https://" + "https://rainviewer.com";
-      const resp = await fetch(apiRv);
-      const data = await resp.json();
-      if (data && data.radar && data.radar.past && data.radar.past.length > 0) {
-        const ultimoFrame = data.radar.past[data.radar.past.length - 1];
-        if (camadaRainViewer && map) map.removeLayer(camadaRainViewer);
-        const tileRv = "https://" + "https://rainviewer.com" + ultimoFrame.path + "/256/{z}/{x}/{y}/2/1_1.png";
-        camadaRainViewer = L.tileLayer(tileRv, { opacity: 0.65, zIndex: 500 }).addTo(map);
-      }
-    } catch (e) {}
   }
 
   function gerarChaveRegiao(texto) {
@@ -214,7 +208,7 @@
 
     mostrarAvisoApp("Buscando local no Brasil...");
     try {
-      const apiNom = "https://" + "nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=1&q=" + encodeURIComponent(termo + ", Brasil");
+      const apiNom = "https://" + "nominatim.openstreetmap.org/search?format=json&addressdetails=1&countrycodes=br&limit=1&q=" + encodeURIComponent(termo);
       const resp = await fetch(apiNom);
       const resultados = await resp.json();
       if (resultados && resultados.length > 0 && map) {
@@ -282,7 +276,8 @@
     circuloRadar.setStyle({ color: cor, fillColor: cor });
     marcadorCentro.setPopupContent("<b>" + localAtual.emoji + " " + localAtual.nome + "</b><br>Status: <b>" + localAtual.tituloStatus + "</b><br>" + localAtual.desc);
   }
-      function atualizarRelogio() {
+
+  function atualizarRelogio() {
     const agora = new Date();
     document.getElementById('relogio').innerText = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
     document.getElementById('dataAtual').innerText = agora.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
@@ -292,8 +287,8 @@
 
   async function sincronizarClimaERiscos() {
     try {
-      const apiClima = "https://" + "https://open-meteo.com" + localAtual.lat + "&longitude=" + localAtual.lng + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,wind_speed_10m&hourly=precipitation_probability&timezone=America%2FSao_Paulo&forecast_days=1";
-      const apiAr = "https://" + "https://open-meteo.com" + localAtual.lat + "&longitude=" + localAtual.lng + "&current=us_aqi";
+      const apiClima = "https://" + "api.open-meteo.com/v1/forecast?latitude=" + localAtual.lat + "&longitude=" + localAtual.lng + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,wind_speed_10m&hourly=precipitation_probability&timezone=America%2FSao_Paulo&forecast_days=1";
+      const apiAr = "https://" + "air-quality-api.open-meteo.com/v1/air-quality?latitude=" + localAtual.lat + "&longitude=" + localAtual.lng + "&current=us_aqi";
 
       const [respClima, respAr] = await Promise.all([fetch(apiClima), fetch(apiAr)]);
       const dadosClima = await respClima.json();
@@ -379,130 +374,4 @@
     const div = document.createElement('div');
     div.className = "risk-item " + localAtual.status;
     div.innerHTML = "<div class='risk-title'><span>" + localAtual.nome + "</span><span>" + localAtual.emoji + " " + localAtual.tituloStatus + "</span></div><div class='risk-desc'>" + localAtual.desc + "</div>";
-    div.onclick = () => { if (map) map.setView([localAtual.lat, localAtual.lng], 14); };
-    lista.appendChild(div);
-
-    const header = document.getElementById('riskHeader');
-    const title = document.getElementById('riskHeaderTitle');
-    header.className = "risk-header" + (localAtual.status !== "verde" ? (" alerta-" + localAtual.status) : "");
-    title.innerText = alertasAtivos > 0 ? ("⚠️ Status: " + localAtual.tituloStatus) : "✅ Área Sem Riscos Agora";
-    document.getElementById('contadorRiscos').innerText = alertasAtivos;
-  }
-
-  setInterval(() => {
-    sincronizarClimaERiscos();
-    carregarRadarRainViewer();
-  }, 300000);
-
-  function toggleRiscos() { const el = document.getElementById('listaRiscos'); el.style.display = el.style.display === 'none' ? 'flex' : 'none'; }
-  function toggleClima() { document.getElementById('detalhesClima').classList.toggle('open'); }
-
-  function mostrarAvisoApp(texto, erro = false) {
-    let box = document.getElementById('toastBrasilSeguro');
-    if (!box) {
-      box = document.createElement('div');
-      box.id = 'toastBrasilSeguro';
-      box.style.cssText = "position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#14532d;color:white;padding:12px 18px;border-radius:12px;font-size:13px;font-weight:600;box-shadow:0 4px 15px rgba(0,0,0,0.3);z-index:9999;max-width:90%;text-align:center;";
-      document.body.appendChild(box);
-    }
-    box.style.background = erro ? "#b91c1c" : "#14532d";
-    box.innerText = "🛡️ Brasil Seguro: " + texto;
-    box.style.display = "block";
-    clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => { box.style.display = "none"; }, 3500);
-  }
-
-  // TROQUE "SEU-PROJETO" PELO NOME REAL DO SEU PROJETO FIREBASE:
-  const FIREBASE_URL = "https://" + "https://firebaseio.com";
-  let comentarios = [];
-  let ultimoEnvio = 0;
-
-  function mensagemPermitida(texto) {
-    const lower = texto.toLowerCase();
-    const bloqueados = ["http", "www.", ".com", ".br", "pix", "ganhe dinheiro", "aposta", "tigrinho", "cassino", "porra", "caralho", "puta", "fdp", "arrombado"];
-    for (let termo of bloqueados) {
-      if (lower.includes(termo)) return false;
-    }
-    return true;
-  }
-
-  async function carregarComentarios() {
-    const chave = gerarChaveRegiao(localAtual.regiaoChat);
-    try {
-      const resp = await fetch(FIREBASE_URL + "/comentarios/" + chave + ".json");
-      if (!resp.ok) return;
-      const dados = await resp.json();
-      comentarios = dados ? Object.keys(dados).map(k => ({ firebaseKey: k, ...dados[k] })).reverse() : [];
-      renderizarComentarios();
-    } catch (e) {}
-  }
-
-  function renderizarComentarios() {
-    const container = document.getElementById('listaComentarios');
-    container.innerHTML = "";
-    if (comentarios.length === 0) {
-      container.innerHTML = "<div style='font-size:13px;color:#6b7280;text-align:center;padding:10px 0;'>Nenhum relato em <b>" + localAtual.regiaoChat + "</b> ainda. Seja o primeiro morador a informar!</div>";
-      return;
-    }
-    comentarios.forEach(c => {
-      const div = document.createElement('div');
-      div.className = 'comment-item';
-      const metaDiv = document.createElement('div');
-      metaDiv.className = 'comment-meta';
-      metaDiv.textContent = (c.local || localAtual.regiaoChat) + " • " + c.data;
-
-      const textDiv = document.createElement('div');
-      textDiv.className = 'comment-text';
-      textDiv.textContent = c.texto;
-
-      div.appendChild(metaDiv);
-      div.appendChild(textDiv);
-      container.appendChild(div);
-    });
-  }
-
-  async function adicionarComentario() {
-    const input = document.getElementById('comentarioInput');
-    const texto = input.value.trim();
-    if (!texto) return;
-
-    if (Date.now() - ultimoEnvio < 15000) {
-      mostrarAvisoApp("Aguarde 15 segundos antes de enviar outro relato.", true);
-      return;
-    }
-
-    if (!mensagemPermitida(texto)) {
-      mostrarAvisoApp("Mensagem bloqueada pelo filtro.", true);
-      return;
-    }
-
-    const agora = new Date();
-    const dataFormatada = agora.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' às ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-    const chave = gerarChaveRegiao(localAtual.regiaoChat);
-    const novo = { texto: texto, local: localAtual.nome, data: dataFormatada };
-    input.value = "";
-
-    try {
-      const resp = await fetch(FIREBASE_URL + "/comentarios/" + chave + ".json", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(novo)
-      });
-    if (!resp.ok) throw new Error("Permissão");
-ultimoEnvio = Date.now();
-mostrarAvisoApp("Relato publicado em " + localAtual.regiaoChat + "!");
-carregarComentarios();
-} catch (e) {
-mostrarAvisoApp("Configure seu link do Firebase no código.", true);
-}
-}
-carregarComentarios();
-setInterval(carregarComentarios, 8000);
-
-window.onerror = function(msg, url, linha) {
-  alert("Erro na linha " + linha + ": " + msg);
-};
-</script>
-</body>
-</html>
-
+    div.onclick = () => { if (map) map.setView([localA
