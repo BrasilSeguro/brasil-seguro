@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Brasil Seguro - Monitoramento de Chuvas e Riscos em Tempo Real</title>
+  <link rel="stylesheet" href="https://unpkg.com" />
+  <script src="https://unpkg.com"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
     input, textarea, .comment-text { -webkit-user-select: text; user-select: text; }
@@ -161,23 +163,6 @@
   setInterval(atualizarRelogio, 1000);
   atualizarRelogio();
 
-  (function carregarLeaflet() {
-    const base = "https://jsdelivr.net";
-    const css = document.createElement('link');
-    css.rel = 'stylesheet';
-    css.href = base + 'leaflet.css';
-    document.head.appendChild(css);
-
-    const script = document.createElement('script');
-    script.src = base + 'leaflet.js';
-    script.onload = function() {
-      iniciarMapaInterativo();
-      sincronizarClimaERiscos();
-      usarMinhaLocalizacao(false);
-    };
-    document.body.appendChild(script);
-  })();
-
   function iniciarMapaInterativo() {
     if (typeof L === 'undefined') return;
     const limitesBrasil = L.latLngBounds(L.latLng(-34.5, -74.8), L.latLng(6.0, -33.5));
@@ -252,8 +237,7 @@
       { enableHighAccuracy: true, timeout: 8000 }
     );
   }
-
-  async function buscarNoMapa() {
+    async function buscarNoMapa() {
     const input = document.getElementById('searchInput');
     const termo = input.value.trim();
     if (!termo) return;
@@ -293,7 +277,8 @@
       mostrarAvisoApp("Erro ao buscar endereço.", true);
     }
   }
-    function voltarPadrao() {
+
+  function voltarPadrao() {
     localAtual.nome = "Plano Piloto, Brasília";
     localAtual.regiaoChat = "Brasília";
     localAtual.lat = LAT_PADRAO;
@@ -408,8 +393,7 @@
     atualizarVisualMapa();
     renderizarLista();
   }
-
-  function renderizarLista() {
+    function renderizarLista() {
     const lista = document.getElementById('listaRiscos');
     lista.innerHTML = "";
     const alertasAtivos = localAtual.status !== "verde" ? 1 : 0;
@@ -512,7 +496,7 @@
     });
   }
 
-    function adicionarComentario() {
+  function adicionarComentario() {
     const input = document.getElementById('comentarioInput');
     const texto = input.value.trim();
     if (!texto) return;
@@ -543,6 +527,9 @@
     }
   });
 
+  iniciarMapaInterativo();
+  sincronizarClimaERiscos();
+  usarMinhaLocalizacao(false);
   carregarComentarios();
 </script>
 </body>
