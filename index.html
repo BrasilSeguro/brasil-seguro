@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Brasil Seguro - Monitoramento de Chuvas e Riscos em Tempo Real</title>
+    <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://jsdelivr.net; style-src 'self' 'unsafe-inline' https://jsdelivr.net; img-src 'self' data: https://*.tile.openstreetmap.org https://jsdelivr.net; connect-src 'self' https://open-meteo.com https://open-meteo.com https://openstreetmap.org; frame-ancestors 'none'; base-uri 'self'; form-action 'self';">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
     input, textarea, .comment-text { -webkit-user-select: text; user-select: text; }
@@ -139,7 +141,7 @@
   const LNG_PADRAO = -47.8828;
 
   let localAtual = {
-    nome: "Plano Piloto, Brasília",
+    nome: "Brasília, DF",
     regiaoChat: "Brasília",
     lat: LAT_PADRAO,
     lng: LNG_PADRAO,
@@ -304,7 +306,7 @@
   }
 
   function voltarPadrao() {
-    localAtual.nome = "Plano Piloto, Brasília";
+    localAtual.nome = "Brasília, DF";
     localAtual.regiaoChat = "Brasília";
     localAtual.lat = LAT_PADRAO;
     localAtual.lng = LNG_PADRAO;
