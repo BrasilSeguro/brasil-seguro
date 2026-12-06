@@ -498,5 +498,11 @@ mostrarAvisoApp("Configure seu link do Firebase no código.", true);
 }
 carregarComentarios();
 setInterval(carregarComentarios, 8000);
-    
-                                    
+
+window.onerror = function(msg, url, linha) {
+  alert("Erro na linha " + linha + ": " + msg);
+};
+</script>
+</body>
+</html>
+
