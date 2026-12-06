@@ -549,7 +549,7 @@
     }
   }
 
-  async function adicionarComentario() {
+    async function adicionarComentario() {
     const input = document.getElementById('comentarioInput');
     const texto = input.value.trim();
     if (!texto) return;
@@ -557,6 +557,51 @@
     if (/(https?:\/\/|www\.|\.com|\.br|\.net)/i.test(texto)) {
       mostrarAvisoApp("Links não são permitidos nos relatos.", true);
       return;
+    }
+
+    const textoLimpo = texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const palavrasBloqueadas = ["merda", "porra", "caralho", "puta", "fdp", "vsf", "tnc", "buceta", "arrombado", "desgraca", "viado", "corno", "babaca"];
+    const temOfensa = palavrasBloqueadas.some(function(p) {
+      return new RegExp("\\b" + p + "\\b", "i").test(textoLimpo);
+    });
+    if (temOfensa) {
+      mostrarAvisoApp("Mensagem bloqueada por conter palavras impróprias.", true);
+      return;
+    }
+
+    const agoraTs = Date.now();
+    if (agoraTs - ultimoEnvioTs < 15000) {
+      mostrarAvisoApp("Aguarde 15 segundos entre cada relato.", true);
+      return;
+    }
+
+    const agora = new Date();
+    const hora = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    const novoRelato = {
+      local: localAtual.nome,
+      hora: hora,
+      texto: texto.substring(0, 180),
+      autor: obterTokenUsuario(),
+      ts: agoraTs
+    };
+
+    try {
+      input.disabled = true;
+      await fetch(obterCaminhoRegiao(), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(novoRelato)
+      });
+      ultimoEnvioTs = agoraTs;
+      input.value = "";
+      await carregarComentarios();
+    } catch (e) {
+      mostrarAvisoApp("Erro ao enviar relato.", true);
+    } finally {
+      input.disabled = false;
+    
+    }
+  
     }
 
     const agoraTs = Date.now();
