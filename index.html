@@ -186,21 +186,24 @@
     } catch (e) {}
   }
 
-  (function carregarLeaflet() {
-    const cdn = "https://jsdelivr.net";
-    const css = document.createElement('link');
-    css.rel = 'stylesheet';
-    css.href = cdn + 'leaflet.css';
-    document.head.appendChild(css);
+    async function carregarRadarRainViewer() {
+    try {
+      const resp = await fetch("https://rainviewer.com");
+      const data = await resp.json();
+      if (data && data.radar && data.radar.past && data.radar.past.length > 0) {
+        const ultimoFrame = data.radar.past[data.radar.past.length - 1];
+        if (camadaRainViewer && map) map.removeLayer(camadaRainViewer);
+        camadaRainViewer = L.tileLayer(`https://rainviewer.com${ultimoFrame.path}/256/{z}/{x}/{y}/2/1_1.png`, {
+          opacity: 0.65,
+          zIndex: 500
+        }).addTo(map);
+      }
+    } catch (e) {}
+  }
 
-    const script = document.createElement('script');
-    script.src = cdn + 'leaflet.js';
-    script.onload = function() {
-      iniciarMapaInterativo();
-      sincronizarClimaERiscos();
-    };
-    document.body.appendChild(script);
-  })();
+  iniciarMapaInterativo();
+  sincronizarClimaERiscos();
+  
 
   function gerarChaveRegiao(texto) {
     return texto
@@ -211,7 +214,7 @@
   }
 
   async function buscarNoMapa() {
-    const input = document.getElementById('searchInput');
+    const input = document.getElementById('searchIn
     const termo = input.value.trim();
     if (!termo) return;
     input.blur();
