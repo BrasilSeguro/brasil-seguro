@@ -475,76 +475,131 @@
       tag.style.background = "rgba(17, 24, 39, 0.88)";
     }, 3500);
   }
+  const FIREBASE_DB_URL = "https://brasil-seguro-default-rtdb.firebaseio.com";
+  let ultimoEnvioTs = 0;
 
-  function obterChaveStorage() {
-    return "brasil_seguro_relatos_" + gerarChaveRegiao(localAtual.regiaoChat);
+  function obterTokenUsuario() {
+    let tk = localStorage.getItem("bs_user_token");
+    if (!tk) {
+      tk = "usr_" + Math.random().toString(36).substring(2, 12) + Date.now().toString(36);
+      localStorage.setItem("bs_user_token", tk);
+    }
+    return tk;
   }
 
-  function carregarComentarios() {
+  function obterCaminhoRegiao() {
+    return FIREBASE_DB_URL + "/relatos/" + gerarChaveRegiao(localAtual.regiaoChat) + ".json";
+  }
+
+  async function carregarComentarios() {
     const lista = document.getElementById('listaComentarios');
     if (!lista) return;
-    const salvos = JSON.parse(localStorage.getItem(obterChaveStorage()) || "[]");
-    lista.innerHTML = "";
+    lista.innerHTML = "<div style='font-size:12px; color:#6b7280; text-align:center; padding:10px 0;'>Carregando relatos de " + localAtual.regiaoChat + "...</div>";
 
-    if (salvos.length === 0) {
-      lista.innerHTML = "<div style='font-size:12px; color:#6b7280; text-align:center; padding:10px 0;'>Nenhum relato recente em " + localAtual.regiaoChat + ". Seja o primeiro!</div>";
-      return;
-    }
+    try {
+      const resp = await fetch(obterCaminhoRegiao());
+      const dados = await resp.json();
+      lista.innerHTML = "";
 
-    salvos.forEach(function(item, index) {
-      const div = document.createElement('div');
-      div.className = "comment-item";
-
-      const info = document.createElement('div');
-      info.style.flex = "1";
-
-      const meta = document.createElement('div');
-      meta.className = "comment-meta";
-      meta.innerText = "📍 " + item.local + " • " + item.hora;
-
-      const txt = document.createElement('div');
-      txt.className = "comment-text";
-      txt.innerText = item.texto;
-
-      info.appendChild(meta);
-      info.appendChild(txt);
-      div.appendChild(info);
-
-      if (item.proprio) {
-        const btnDel = document.createElement('button');
-        btnDel.type = "button";
-        btnDel.className = "delete-own-btn";
-        btnDel.innerText = "Apagar";
-        btnDel.onclick = function() { apagarComentario(index); };
-        div.appendChild(btnDel);
+      if (!dados) {
+        lista.innerHTML = "<div style='font-size:12px; color:#6b7280; text-align:center; padding:10px 0;'>Nenhum relato recente em " + localAtual.regiaoChat + ". Seja o primeiro!</div>";
+        return;
       }
 
-      lista.appendChild(div);
-    });
+      const meuToken = obterTokenUsuario();
+      const itens = Object.keys(dados).map(function(id) {
+        const item = dados[id];
+        item.id = id;
+        return item;
+      }).reverse();
+
+      itens.forEach(function(item) {
+        if (!item || !item.texto) return;
+        const div = document.createElement('div');
+        div.className = "comment-item";
+
+        const info = document.createElement('div');
+        info.style.flex = "1";
+
+        const meta = document.createElement('div');
+        meta.className = "comment-meta";
+        meta.innerText = "📍 " + (item.local || localAtual.regiaoChat) + " • " + (item.hora || "");
+
+        const txt = document.createElement('div');
+        txt.className = "comment-text";
+        txt.innerText = item.texto;
+
+        info.appendChild(meta);
+        info.appendChild(txt);
+        div.appendChild(info);
+
+        if (item.autor === meuToken) {
+          const btnDel = document.createElement('button');
+          btnDel.type = "button";
+          btnDel.className = "delete-own-btn";
+          btnDel.innerText = "Apagar";
+          btnDel.onclick = function() { apagarComentario(item.id); };
+          div.appendChild(btnDel);
+        }
+
+        lista.appendChild(div);
+      });
+    } catch (e) {
+      lista.innerHTML = "<div style='font-size:12px; color:#dc2626; text-align:center; padding:10px 0;'>Não foi possível conectar ao chat agora.</div>";
+    }
   }
 
-  function adicionarComentario() {
+  async function adicionarComentario() {
     const input = document.getElementById('comentarioInput');
     const texto = input.value.trim();
     if (!texto) return;
 
+    if (/(https?:\/\/|www\.|\.com|\.br|\.net)/i.test(texto)) {
+      mostrarAvisoApp("Links não são permitidos nos relatos.", true);
+      return;
+    }
+
+    const agoraTs = Date.now();
+    if (agoraTs - ultimoEnvioTs < 15000) {
+      mostrarAvisoApp("Aguarde 15 segundos entre cada relato.", true);
+      return;
+    }
+
     const agora = new Date();
     const hora = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-    const chave = obterChaveStorage();
-    const salvos = JSON.parse(localStorage.getItem(chave) || "[]");
+    const novoRelato = {
+      local: localAtual.nome,
+      hora: hora,
+      texto: texto.substring(0, 180),
+      autor: obterTokenUsuario(),
+      ts: agoraTs
+    };
 
-    salvos.unshift({ local: localAtual.nome, hora: hora, texto: texto, proprio: true });
-    localStorage.setItem(chave, JSON.stringify(salvos.slice(0, 30)));
-    input.value = "";
-    carregarComentarios();
+    try {
+      input.disabled = true;
+      await fetch(obterCaminhoRegiao(), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(novoRelato)
+      });
+      ultimoEnvioTs = agoraTs;
+      input.value = "";
+      await carregarComentarios();
+    } catch (e) {
+      mostrarAvisoApp("Erro ao enviar relato.", true);
+    } finally {
+      input.disabled = false;
+    }
   }
 
-  function apagarComentario(index) {
-    const chave = obterChaveStorage();
-    const salvos = JSON.parse(localStorage.getItem(chave) || "[]");
-    salvos.splice(index, 1);
-    localStorage.setItem(chave, JSON.stringify(salvos));
-    carregarComentarios();
+  async function apagarComentario(id) {
+    try {
+      const urlItem = FIREBASE_DB_URL + "/relatos/" + gerarChaveRegiao(localAtual.regiaoChat) + "/" + id + ".json";
+      await fetch(urlItem, { method: "DELETE" });
+      await carregarComentarios();
+    } catch (e) {
+      mostrarAvisoApp("Erro ao apagar relato.", true);
+    }
   }
 
   document.getElementById('comentarioInput').addEventListener('keydown', function(e) {
@@ -554,8 +609,10 @@
     }
   });
 
+  setTimeout(function() { usarMinhaLocalizacao(false); }, 1000);
   carregarComentarios();
-    setTimeout(function() { usarMinhaLocalizacao(false); }, 1000);
 </script>
 </body>
 </html>
+
+  
