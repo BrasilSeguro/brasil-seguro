@@ -604,38 +604,6 @@
   
     }
 
-    const agoraTs = Date.now();
-    if (agoraTs - ultimoEnvioTs < 15000) {
-      mostrarAvisoApp("Aguarde 15 segundos entre cada relato.", true);
-      return;
-    }
-
-    const agora = new Date();
-    const hora = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-    const novoRelato = {
-      local: localAtual.nome,
-      hora: hora,
-      texto: texto.substring(0, 180),
-      autor: obterTokenUsuario(),
-      ts: agoraTs
-    };
-
-    try {
-      input.disabled = true;
-      await fetch(obterCaminhoRegiao(), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(novoRelato)
-      });
-      ultimoEnvioTs = agoraTs;
-      input.value = "";
-      await carregarComentarios();
-    } catch (e) {
-      mostrarAvisoApp("Erro ao enviar relato.", true);
-    } finally {
-      input.disabled = false;
-    }
-  }
 
   async function apagarComentario(id) {
     try {
