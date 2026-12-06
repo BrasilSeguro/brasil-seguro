@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Brasil Seguro - HAMC SERVICE</title>
+  <title>Brasil Seguro - Radar de Chuvas e Riscos em Tempo Real</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
     input, textarea, .comment-text { -webkit-user-select: text; user-select: text; }
@@ -23,51 +23,54 @@
     .weather-row { display: flex; align-items: center; gap: 8px; }
     .temp-val { font-size: 22px; font-weight: 700; color: #14532d; }
     .weather-desc { font-size: 11px; color: #4b5563; }
-    #map-wrapper { position: relative; height: 290px; width: 100%; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.12); background: #e5e7eb; transition: height 0.3s ease; }
+    #map-wrapper { position: relative; height: 300px; width: 100%; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.12); background: #e5e7eb; transition: height 0.3s ease; }
     #map-wrapper.expanded { height: 76vh; }
     #map { width: 100%; height: 100%; z-index: 1; }
     .leaflet-control-attribution { display: none !important; }
     .map-controls-right { position: absolute; top: 10px; right: 10px; z-index: 800; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
     .map-btn { background: rgba(17, 24, 39, 0.88); color: white; border: none; border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.25); }
     .map-btn.green { background: rgba(20, 83, 45, 0.94); }
-    .map-overlay-tag { position: absolute; bottom: 8px; left: 8px; background: rgba(20, 83, 45, 0.92); color: white; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 8px; z-index: 800; pointer-events: none; }
-        .risk-header { background: #14532d; color: white; border-radius: 14px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .map-overlay-tag { position: absolute; bottom: 8px; left: 8px; background: rgba(17, 24, 39, 0.88); color: white; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 8px; z-index: 800; pointer-events: none; }
+    .risk-header { background: #14532d; color: white; border-radius: 14px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: background 0.3s; }
+    .risk-header.alerta-azul { background: #1d4ed8; }
     .risk-header.alerta-amarelo { background: #b45309; }
     .risk-header.alerta-vermelho { background: #b91c1c; }
     .risk-badge { background: rgba(255,255,255,0.25); padding: 4px 12px; border-radius: 20px; font-weight: 700; font-size: 14px; }
     .risk-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
     .risk-item { background: white; border-left: 5px solid #22c55e; border-radius: 10px; padding: 10px 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.06); cursor: pointer; }
+    .risk-item.azul { border-left-color: #2563eb; }
     .risk-item.amarelo { border-left-color: #f59e0b; }
     .risk-item.vermelho { border-left-color: #ef4444; }
     .risk-title { font-weight: 700; font-size: 14px; display: flex; justify-content: space-between; gap: 6px; }
     .risk-desc { font-size: 12px; color: #4b5563; margin-top: 3px; }
+    .legend-bar { display: flex; justify-content: space-around; background: white; padding: 8px; border-radius: 10px; font-size: 11px; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+    .legend-item { display: flex; align-items: center; gap: 4px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
     .climate-btn { background: white; border-radius: 14px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.08); font-weight: 600; font-size: 14px; }
     .climate-details { display: none; background: white; border-radius: 14px; padding: 14px; margin-top: 6px; font-size: 13px; line-height: 1.6; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
     .climate-details.open { display: block; }
     .comments-section { background: white; border-radius: 14px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
     .comments-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .comments-header h3 { font-size: 15px; }
-    .admin-btn { background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 8px; padding: 4px 8px; font-size: 11px; color: #4b5563; cursor: pointer; }
-    .admin-btn.active { background: #fef2f2; border-color: #dc2626; color: #dc2626; font-weight: 700; }
+    .region-pill { font-size: 11px; background: #ecfdf5; color: #14532d; border: 1px solid #a7f3d0; padding: 3px 8px; border-radius: 10px; font-weight: 700; }
     .comment-form { display: flex; gap: 8px; margin-bottom: 12px; }
     .comment-form input { flex: 1; padding: 10px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 14px; }
     .comment-form button { background: #14532d; color: white; border: none; padding: 0 14px; border-radius: 10px; font-weight: 600; cursor: pointer; }
-    .comment-item { border-top: 1px solid #f3f4f6; padding: 10px 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .comment-item { border-top: 1px solid #f3f4f6; padding: 10px 0; }
     .comment-meta { font-size: 11px; color: #6b7280; margin-bottom: 2px; }
-    .comment-text { font-size: 14px; color: #111827; }
-    .delete-btn { background: #fee2e2; color: #dc2626; border: none; border-radius: 8px; padding: 6px 8px; cursor: pointer; font-size: 12px; }
+    .comment-text { font-size: 14px; color: #111827; word-break: break-word; }
     footer { text-align: center; font-size: 12px; color: #6b7280; margin-top: 16px; font-weight: 600; }
   </style>
 </head>
 <body>
 <header>
   <h1>🛡️ Brasil Seguro</h1>
-  <span>Piloto • Novo Aleixo</span>
+  <span>Radar Nacional</span>
 </header>
 <div class="container">
   <div class="search-box">
     <span>🔍</span>
-    <input type="search" id="searchInput" enterkeyhint="search" placeholder="Pesquisar rua, bairro ou cidade no mapa..." onkeydown="if(event.key==='Enter'){event.preventDefault();buscarNoMapa();}">
+    <input type="search" id="searchInput" enterkeyhint="search" placeholder="Pesquisar bairro ou cidade no Brasil..." onkeydown="if(event.key==='Enter'){event.preventDefault();buscarNoMapa();}">
     <button type="button" class="search-btn" onclick="buscarNoMapa()">Ir</button>
   </div>
   <div class="info-grid">
@@ -77,7 +80,7 @@
       <div class="date-val" id="dataAtual">Carregando...</div>
     </div>
     <div class="card" onclick="toggleClima()" style="cursor:pointer;">
-      <div class="card-label">Clima Real • Novo Aleixo</div>
+      <div class="card-label" id="labelClimaLocal">Clima • Manaus</div>
       <div class="weather-row">
         <span style="font-size:24px;" id="weatherIcon">⛅</span>
         <div>
@@ -91,66 +94,97 @@
     <div id="map"></div>
     <div class="map-controls-right">
       <button type="button" class="map-btn" id="btnExpandir" onclick="alternarMapaGrande()">⛶ Expandir Mapa</button>
-      <button type="button" class="map-btn green" onclick="voltarNovoAleixo()">🎯 Novo Aleixo</button>
+      <button type="button" class="map-btn green" onclick="voltarManaus()">🎯 Manaus</button>
     </div>
-    <div class="map-overlay-tag" id="mapTag">🇧🇷 Mapa Livre • Monitoramento ativo no Novo Aleixo</div>
+    <div class="map-overlay-tag" id="mapTag">🛰️ Radar Satélite Ativo • Brasil</div>
   </div>
+
+  <div class="legend-bar">
+    <div class="legend-item"><span class="dot" style="background:#22c55e;"></span> Seguro</div>
+    <div class="legend-item"><span class="dot" style="background:#2563eb;"></span> Chovendo</div>
+    <div class="legend-item"><span class="dot" style="background:#f59e0b;"></span> Vai Chover</div>
+    <div class="legend-item"><span class="dot" style="background:#ef4444;"></span> Risco Real</div>
+  </div>
+
   <div>
     <div class="risk-header" id="riskHeader" onclick="toggleRiscos()">
-      <span id="riskHeaderTitle">✅ Monitoramento Geral • Novo Aleixo</span>
+      <span id="riskHeaderTitle">✅ Monitoramento Geral</span>
       <span class="risk-badge" id="contadorRiscos">0</span>
     </div>
     <div class="risk-list" id="listaRiscos"></div>
   </div>
   <div>
     <div class="climate-btn" onclick="toggleClima()">
-      <span>🌦️ Previsão Meteorológica e Horário de Chuva</span>
+      <span>🌦️ Detalhes: Clima, Qualidade do Ar e Previsão</span>
       <span>▼</span>
     </div>
-    <div class="climate-details" id="detalhesClima">Consultando estação meteorológica de Manaus...</div>
+    <div class="climate-details" id="detalhesClima">Consultando satélites e estações meteorológicas...</div>
   </div>
   <div class="comments-section">
     <div class="comments-header">
-      <h3>💬 Relatos Reais dos Moradores</h3>
-      <button type="button" class="admin-btn" id="btnAdmin" onclick="alternarAdmin()">🔒 Admin</button>
+      <h3>💬 Relatos da Região</h3>
+      <span class="region-pill" id="chatRegiaoTag">📍 Manaus</span>
     </div>
     <div class="comment-form">
-      <input type="text" id="comentarioInput" placeholder="Relate como está o tempo ou a rua agora...">
+      <input type="text" id="comentarioInput" maxlength="180" placeholder="Relate como está o tempo ou a rua aqui...">
       <button type="button" onclick="adicionarComentario()">Enviar</button>
     </div>
     <div id="listaComentarios"></div>
   </div>
-  <footer>Desenvolvido por HAMC SERVICE • Versão 2.6 (Brasil • Piloto Novo Aleixo)</footer>
+  <footer>Desenvolvido por HAMC SERVICE • Versão 3.1 (Brasil)</footer>
 </div>
 <script>
-  const LAT_NOVO_ALEIXO = -3.0770;
-  const LNG_NOVO_ALEIXO = -59.9690;
+  const LAT_PADRAO = -3.0770;
+  const LNG_PADRAO = -59.9690;
 
-  const pontosMonitorados = [
-    { id: 1, nome: "Varredura Geral • Novo Aleixo (Manaus/AM)", status: "verde", emoji: "🟢", tituloStatus: "Sem Chuva", desc: "Monitoramento meteorológico ativo exclusivamente neste perímetro piloto." }
-  ];
+  let localAtual = {
+    nome: "Novo Aleixo, Manaus",
+    regiaoChat: "Manaus",
+    lat: LAT_PADRAO,
+    lng: LNG_PADRAO,
+    status: "verde",
+    emoji: "🟢",
+    tituloStatus: "Sem Chuva",
+    desc: "Monitoramento meteorológico e ambiental ativo."
+  };
 
   let map = null;
   let circuloRadar = null;
   let marcadorCentro = null;
-  let marcadorBusca = null;
+  let camadaRainViewer = null;
 
   function iniciarMapaInterativo() {
     if (typeof L === 'undefined') return;
-    map = L.map('map', { zoomControl: true }).setView([LAT_NOVO_ALEIXO, LNG_NOVO_ALEIXO], 14);
-    const tileUrl = "https://" + "{s}.tile.openstreetmap.org" + "/{z}/{x}/{y}.png";
-    L.tileLayer(tileUrl, { maxZoom: 19 }).addTo(map);
+    map = L.map('map', { zoomControl: true }).setView([localAtual.lat, localAtual.lng], 13);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(map);
 
-    circuloRadar = L.circle([LAT_NOVO_ALEIXO, LNG_NOVO_ALEIXO], {
-      radius: 1300, color: '#16a34a', fillColor: '#22c55e', fillOpacity: 0.22, weight: 2
+    circuloRadar = L.circle([localAtual.lat, localAtual.lng], {
+      radius: 1500, color: '#16a34a', fillColor: '#22c55e', fillOpacity: 0.18, weight: 2
     }).addTo(map);
 
-    marcadorCentro = L.marker([LAT_NOVO_ALEIXO, LNG_NOVO_ALEIXO]).addTo(map)
-      .bindPopup("<b>🟢 Novo Aleixo • Manaus/AM</b><br>Área piloto monitorada em tempo real.");
+    marcadorCentro = L.marker([localAtual.lat, localAtual.lng]).addTo(map)
+      .bindPopup(`<b>🟢 ${localAtual.nome}</b><br>Monitorado em tempo real.`);
+
+    carregarRadarRainViewer();
+  }
+
+  async function carregarRadarRainViewer() {
+    try {
+      const resp = await fetch("https://rainviewer.com");
+      const data = await resp.json();
+      if (data && data.radar && data.radar.past && data.radar.past.length > 0) {
+        const ultimoFrame = data.radar.past[data.radar.past.length - 1];
+        if (camadaRainViewer && map) map.removeLayer(camadaRainViewer);
+        camadaRainViewer = L.tileLayer(`https://rainviewer.com${ultimoFrame.path}/256/{z}/{x}/{y}/2/1_1.png`, {
+          opacity: 0.65,
+          zIndex: 500
+        }).addTo(map);
+      }
+    } catch (e) {}
   }
 
   (function carregarLeaflet() {
-    const cdn = "https://" + "cdn.jsdelivr.net" + "/npm/leaflet@1.9.4/dist/";
+    const cdn = "https://jsdelivr.net";
     const css = document.createElement('link');
     css.rel = 'stylesheet';
     css.href = cdn + 'leaflet.css';
@@ -160,10 +194,18 @@
     script.src = cdn + 'leaflet.js';
     script.onload = function() {
       iniciarMapaInterativo();
-      atualizarVisualMapa();
+      sincronizarClimaERiscos();
     };
     document.body.appendChild(script);
   })();
+
+  function gerarChaveRegiao(texto) {
+    return texto
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-zA-Z0-9]/g, "_")
+      .replace(/_+/g, "_")
+      .toLowerCase();
+  }
 
   async function buscarNoMapa() {
     const input = document.getElementById('searchInput');
@@ -171,32 +213,56 @@
     if (!termo) return;
     input.blur();
 
+    mostrarAvisoApp("Buscando local no Brasil...");
     try {
-      const urlBusca = "https://" + "nominatim.openstreetmap.org" + "/search?format=json&limit=1&q=" + encodeURIComponent(termo + ", Brasil");
+      const urlBusca = "https://openstreetmap.org" + encodeURIComponent(termo + ", Brasil");
       const resp = await fetch(urlBusca);
       const resultados = await resp.json();
       if (resultados && resultados.length > 0 && map) {
-        const lat = parseFloat(resultados[0].lat);
-        const lon = parseFloat(resultados[0].lon);
-        const nomeLocal = resultados[0].display_name.split(',')[0];
-        map.setView([lat, lon], 15);
-        if (marcadorBusca) map.removeLayer(marcadorBusca);
-        marcadorBusca = L.marker([lat, lon]).addTo(map)
-          .bindPopup(`<b>📍 ${nomeLocal}</b><br><small>Local encontrado (Monitoramento ativo apenas no Novo Aleixo)</small>`).openPopup();
+        const item = resultados[0];
+        const lat = parseFloat(item.lat);
+        const lon = parseFloat(item.lon);
+        const addr = item.address || {};
+        const cidade = addr.city || addr.town || addr.village || addr.municipality || item.display_name.split(',')[0];
+        const bairro = addr.suburb || addr.neighbourhood || "";
+
+        localAtual.nome = bairro ? `${bairro}, ${cidade}` : cidade;
+        localAtual.regiaoChat = cidade;
+        localAtual.lat = lat;
+        localAtual.lng = lon;
+
+        map.setView([lat, lon], 13);
+        circuloRadar.setLatLng([lat, lon]);
+        marcadorCentro.setLatLng([lat, lon]);
+
+        document.getElementById('labelClimaLocal').innerText = `Clima • ${cidade}`;
+        document.getElementById('chatRegiaoTag').innerText = `📍 ${cidade}`;
+
+        await sincronizarClimaERiscos();
+        carregarComentarios();
+        marcadorCentro.openPopup();
       } else {
-        mostrarAvisoApp("Local não encontrado no mapa.", true);
+        mostrarAvisoApp("Local não encontrado no Brasil.", true);
       }
     } catch (e) {
-      mostrarAvisoApp("Não foi possível buscar este endereço agora.", true);
+      mostrarAvisoApp("Erro ao buscar endereço.", true);
     }
   }
 
-  function voltarNovoAleixo() {
+  function voltarManaus() {
+    localAtual.nome = "Novo Aleixo, Manaus";
+    localAtual.regiaoChat = "Manaus";
+    localAtual.lat = LAT_PADRAO;
+    localAtual.lng = LNG_PADRAO;
     if (map) {
-      if (marcadorBusca) { map.removeLayer(marcadorBusca); marcadorBusca = null; }
-      map.setView([LAT_NOVO_ALEIXO, LNG_NOVO_ALEIXO], 14);
-      if (marcadorCentro) marcadorCentro.openPopup();
+      map.setView([LAT_PADRAO, LNG_PADRAO], 13);
+      circuloRadar.setLatLng([LAT_PADRAO, LNG_PADRAO]);
+      marcadorCentro.setLatLng([LAT_PADRAO, LNG_PADRAO]);
     }
+    document.getElementById('labelClimaLocal').innerText = "Clima • Manaus";
+    document.getElementById('chatRegiaoTag').innerText = "📍 Manaus";
+    sincronizarClimaERiscos();
+    carregarComentarios();
   }
 
   function alternarMapaGrande() {
@@ -209,64 +275,99 @@
 
   function atualizarVisualMapa() {
     if (!circuloRadar || !marcadorCentro) return;
-    const p = pontosMonitorados[0];
-    const cor = p.status === 'vermelho' ? '#dc2626' : (p.status === 'amarelo' ? '#f59e0b' : '#16a34a');
-    circuloRadar.setStyle({ color: cor, fillColor: cor });
-    marcadorCentro.setPopupContent(`<b>${p.emoji} ${p.nome}</b><br>Status: <b>${p.tituloStatus}</b><br>${p.desc}`);
-  }
+    let cor = '#16a34a';
+    if (localAtual.status === 'vermelho') cor = '#dc2626';
+    else if (localAtual.status === 'azul') cor = '#2563eb';
+    else if (localAtual.status === 'amarelo') cor = '#f59e0b';
 
-  function atualizarRelogio() {
+    circuloRadar.setStyle({ color: cor, fillColor: cor });
+    marcadorCentro.setPopupContent(`<b>${localAtual.emoji} ${localAtual.nome}</b><br>Status: <b>${localAtual.tituloStatus}</b><br>${localAtual.desc}`);
+  }
+    function atualizarRelogio() {
     const agora = new Date();
     document.getElementById('relogio').innerText = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
     document.getElementById('dataAtual').innerText = agora.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
   }
   setInterval(atualizarRelogio, 1000);
   atualizarRelogio();
-    async function sincronizarClimaReal() {
+
+  async function sincronizarClimaERiscos() {
     try {
-      const resp = await fetch("https://" + "wttr.in" + "/Manaus?format=j1");
-      const dados = await resp.json();
-      const atual = dados.current_condition[0];
-      const hoje = dados.weather[0];
-      const temp = atual.temp_C;
-      const sensacao = atual.FeelsLikeC;
-      const umidade = atual.humidity;
-      const vento = atual.windspeedKmph;
-      const chuvaMm = parseFloat(atual.precipMM) || 0;
-      const maxHoje = hoje.maxtempC;
-      const minHoje = hoje.mintempC;
+      const urlClima = `https://open-meteo.com{localAtual.lat}&longitude=${localAtual.lng}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,wind_speed_10m&hourly=precipitation_probability&timezone=America%2FSao_Paulo&forecast_days=1`;
+      const urlAr = `https://open-meteo.com{localAtual.lat}&longitude=${localAtual.lng}&current=us_aqi`;
+
+      const [respClima, respAr] = await Promise.all([fetch(urlClima), fetch(urlAr)]);
+      const dadosClima = await respClima.json();
+      const dadosAr = await respAr.json();
+
+      const atual = dadosClima.current;
+      const temp = Math.round(atual.temperature_2m);
+      const sensacao = Math.round(atual.apparent_temperature);
+      const umidade = atual.relative_humidity_2m;
+      const vento = Math.round(atual.wind_speed_10m);
+      const chuvaMm = atual.precipitation || 0;
+      const qualidadeAr = dadosAr.current ? (dadosAr.current.us_aqi || 0) : 0;
 
       const horaAtual = new Date().getHours();
-      let previsaoChuvaTexto = "Sem previsão de chuva forte nas próximas horas.";
-      let maiorChance = 0;
-      hoje.hourly.forEach(h => {
-        const horaBloco = parseInt(h.time) / 100;
-        const chance = parseInt(h.chanceofrain) || 0;
-        if (chance > maiorChance) maiorChance = chance;
-        if (horaBloco >= horaAtual && chance >= 60 && previsaoChuvaTexto.startsWith("Sem")) {
-          previsaoChuvaTexto = `⚠️ Alta chance de chuva (${chance}%) prevista por volta das ${String(horaBloco).padStart(2, '0')}:00.`;
+      let chanceProxima = 0;
+      let horaChuvaPrevista = "";
+      if (dadosClima.hourly && dadosClima.hourly.precipitation_probability) {
+        for (let i = horaAtual; i < Math.min(horaAtual + 4, 24); i++) {
+          const prob = dadosClima.hourly.precipitation_probability[i] || 0;
+          if (prob > chanceProxima) {
+            chanceProxima = prob;
+            horaChuvaPrevista = `${String(i).padStart(2, '0')}:00`;
+          }
         }
-      });
-
-      document.getElementById('tempAtual').innerText = `${temp}°C`;
-      document.getElementById('climaStatus').innerText = chuvaMm > 0 ? `Chovendo (${chuvaMm}mm)` : `Chuva: ${maiorChance}%`;
-      document.getElementById('weatherIcon').innerText = chuvaMm > 0 ? "🌧️" : (maiorChance >= 50 ? "🌦️" : "⛅");
-
-      const p = pontosMonitorados[0];
-      if (chuvaMm >= 5.0) {
-        p.status = "vermelho"; p.emoji = "🔴"; p.tituloStatus = "Chuva Forte / Risco";
-        p.desc = `Chuva intensa detectada no Novo Aleixo (${chuvaMm} mm/h). Atenção redobrada!`;
-      } else if (chuvaMm > 0 || maiorChance >= 75) {
-        p.status = "amarelo"; p.emoji = "🟡"; p.tituloStatus = chuvaMm > 0 ? "Chovendo Agora" : "Alerta de Chuva";
-        p.desc = chuvaMm > 0 ? `Chuva em andamento no bairro (${chuvaMm} mm/h).` : `Probabilidade elevada de chuva (${maiorChance}%).`;
-      } else {
-        p.status = "verde"; p.emoji = "🟢"; p.tituloStatus = "Sem Chuva • Seguro";
-        p.desc = "Nenhuma precipitação detectada no Novo Aleixo neste momento.";
       }
 
-      document.getElementById('detalhesClima').innerHTML = `<strong>📍 Estação:</strong> Novo Aleixo • Manaus/AM (Piloto Ativo)<br><strong>🌡️ Temperatura:</strong> ${temp}°C (Sensação: ${sensacao}°C | Mín ${minHoje}°C / Máx ${maxHoje}°C)<br><strong>🌧️ Precipitação Atual:</strong> ${chuvaMm} mm<br><strong>💧 Umidade:</strong> ${umidade}% | <strong>💨 Vento:</strong> ${vento} km/h<br><strong>🕒 Previsão de Chuva:</strong> ${previsaoChuvaTexto}`;
+      document.getElementById('tempAtual').innerText = `${temp}°C`;
+
+      if (chuvaMm >= 5.0 || vento >= 45 || qualidadeAr >= 150) {
+        localAtual.status = "vermelho";
+        localAtual.emoji = "🔴";
+        if (qualidadeAr >= 150) {
+          localAtual.tituloStatus = "Ar Crítico / Fumaça";
+          localAtual.desc = `Qualidade do ar perigosa (Índice ${qualidadeAr}). Evite exposição ao ar livre!`;
+        } else {
+          localAtual.tituloStatus = "Risco de Alagamento / Temporal";
+          localAtual.desc = `Chuva intensa (${chuvaMm} mm/h) ou ventos fortes (${vento} km/h). Risco de alagamento e desabamento!`;
+        }
+        document.getElementById('weatherIcon').innerText = "⛈️";
+        document.getElementById('climaStatus').innerText = "ALERTA VERMELHO";
+      } else if (chuvaMm > 0) {
+        localAtual.status = "azul";
+        localAtual.emoji = "🔵";
+        localAtual.tituloStatus = "Chovendo Agora";
+        localAtual.desc = `Chuva registrada na região (${chuvaMm} mm/h). Pistas molhadas.`;
+        document.getElementById('weatherIcon').innerText = "🌧️";
+        document.getElementById('climaStatus').innerText = `Chovendo (${chuvaMm}mm)`;
+      } else if (chanceProxima >= 85) {
+        localAtual.status = "amarelo";
+        localAtual.emoji = "🟡";
+        localAtual.tituloStatus = "Previsão de Chuva Confirmada";
+        localAtual.desc = `Alta certeza de chuva (${chanceProxima}%) prevista por volta das ${horaChuvaPrevista}.`;
+        document.getElementById('weatherIcon').innerText = "🌦️";
+        document.getElementById('climaStatus').innerText = `Chuva às ${horaChuvaPrevista}`;
+      } else {
+        localAtual.status = "verde";
+        localAtual.emoji = "🟢";
+        localAtual.tituloStatus = "Sem Chuva • Seguro";
+        localAtual.desc = "Nenhuma chuva ou risco ambiental detectado neste momento.";
+        document.getElementById('weatherIcon').innerText = "⛅";
+        document.getElementById('climaStatus').innerText = `Seguro (${chanceProxima}% chuva)`;
+      }
+
+      let statusArTexto = qualidadeAr <= 50 ? "Boa 🟢" : (qualidadeAr <= 100 ? "Moderada 🟡" : "Ruim/Crítica 🔴");
+      document.getElementById('detalhesClima').innerHTML = `
+        <strong>📍 Região:</strong> ${localAtual.nome}<br>
+        <strong>🌡️ Temperatura:</strong> ${temp}°C (Sensação: ${sensacao}°C)<br>
+        <strong>🌧️ Chuva Atual:</strong> ${chuvaMm} mm/h | <strong>Previsão (3h):</strong> ${chanceProxima}%<br>
+        <strong>😷 Qualidade do Ar:</strong> ${statusArTexto} (Índice AQI: ${qualidadeAr})<br>
+        <strong>💧 Umidade:</strong> ${umidade}% | <strong>💨 Vento:</strong> ${vento} km/h
+      `;
     } catch (e) {
-      document.getElementById('climaStatus').innerText = "Atualizando...";
+      document.getElementById('climaStatus').innerText = "Erro de conexão";
     }
     atualizarVisualMapa();
     renderizarLista();
@@ -275,30 +376,25 @@
   function renderizarLista() {
     const lista = document.getElementById('listaRiscos');
     lista.innerHTML = "";
-    let alertasAtivos = 0;
-    let nivelMaximo = "verde";
+    const alertasAtivos = localAtual.status !== "verde" ? 1 : 0;
 
-    pontosMonitorados.forEach(ponto => {
-      if (ponto.status !== "verde") alertasAtivos++;
-      if (ponto.status === "vermelho") nivelMaximo = "vermelho";
-      else if (ponto.status === "amarelo" && nivelMaximo !== "vermelho") nivelMaximo = "amarelo";
-
-      const div = document.createElement('div');
-      div.className = `risk-item ${ponto.status}`;
-      div.innerHTML = `<div class="risk-title"><span>${ponto.nome}</span><span>${ponto.emoji} ${ponto.tituloStatus}</span></div><div class="risk-desc">${ponto.desc}</div>`;
-      div.onclick = () => voltarNovoAleixo();
-      lista.appendChild(div);
-    });
+    const div = document.createElement('div');
+    div.className = `risk-item ${localAtual.status}`;
+    div.innerHTML = `<div class="risk-title"><span>${localAtual.nome}</span><span>${localAtual.emoji} ${localAtual.tituloStatus}</span></div><div class="risk-desc">${localAtual.desc}</div>`;
+    div.onclick = () => { if (map) map.setView([localAtual.lat, localAtual.lng], 14); };
+    lista.appendChild(div);
 
     const header = document.getElementById('riskHeader');
     const title = document.getElementById('riskHeaderTitle');
-    header.className = "risk-header" + (nivelMaximo === "vermelho" ? " alerta-vermelho" : (nivelMaximo === "amarelo" ? " alerta-amarelo" : ""));
-    title.innerText = alertasAtivos > 0 ? "⚠️ Alerta Climático no Novo Aleixo" : "✅ Novo Aleixo Sem Riscos Agora";
+    header.className = "risk-header" + (localAtual.status !== "verde" ? ` alerta-${localAtual.status}` : "");
+    title.innerText = alertasAtivos > 0 ? `⚠️ Status: ${localAtual.tituloStatus}` : "✅ Área Sem Riscos Agora";
     document.getElementById('contadorRiscos').innerText = alertasAtivos;
   }
 
-  sincronizarClimaReal();
-  setInterval(sincronizarClimaReal, 300000);
+  setInterval(() => {
+    sincronizarClimaERiscos();
+    carregarRadarRainViewer();
+  }, 300000);
 
   function toggleRiscos() { const el = document.getElementById('listaRiscos'); el.style.display = el.style.display === 'none' ? 'flex' : 'none'; }
   function toggleClima() { document.getElementById('detalhesClima').classList.toggle('open'); }
@@ -318,35 +414,24 @@
     window._toastTimer = setTimeout(() => { box.style.display = "none"; }, 3500);
   }
 
-  const FIREBASE_URL = "https://" + "https://firebaseio.com";
-  const SENHA_ADMIN = "hamc2026";
-  let modoAdmin = false;
+  // COLOQUE SEU LINK REAL DO FIREBASE AQUI:
+  const FIREBASE_URL = "https://firebaseio.com";
   let comentarios = [];
+  let ultimoEnvio = 0;
 
-  function alternarAdmin() {
-    if (modoAdmin) {
-      modoAdmin = false;
-      document.getElementById('btnAdmin').classList.remove('active');
-      document.getElementById('btnAdmin').innerText = "🔒 Admin";
-      renderizarComentarios();
-      mostrarAvisoApp("Modo administrador desativado.");
-      return;
+  function mensagemPermitida(texto) {
+    const lower = texto.toLowerCase();
+    const bloqueados = ["http://", "https://", "www.", ".com", ".br", "pix", "ganhe dinheiro", "aposta", "tigrinho", "cassino", "porra", "caralho", "puta", "fdp", "arrombado"];
+    for (let termo of bloqueados) {
+      if (lower.includes(termo)) return false;
     }
-    const senha = prompt("🛡️ Brasil Seguro • Senha de Administrador:");
-    if (senha === SENHA_ADMIN) {
-      modoAdmin = true;
-      document.getElementById('btnAdmin').classList.add('active');
-      document.getElementById('btnAdmin').innerText = "🔓 Admin Ativo";
-      renderizarComentarios();
-      mostrarAvisoApp("Modo administrador ativado!");
-    } else if (senha !== null) {
-      mostrarAvisoApp("Senha incorreta.", true);
-    }
+    return true;
   }
 
   async function carregarComentarios() {
+    const chave = gerarChaveRegiao(localAtual.regiaoChat);
     try {
-      const resp = await fetch(FIREBASE_URL + "/comentarios.json");
+      const resp = await fetch(`${FIREBASE_URL}/comentarios/${chave}.json`);
       if (!resp.ok) return;
       const dados = await resp.json();
       comentarios = dados ? Object.keys(dados).map(k => ({ firebaseKey: k, ...dados[k] })).reverse() : [];
@@ -358,47 +443,60 @@
     const container = document.getElementById('listaComentarios');
     container.innerHTML = "";
     if (comentarios.length === 0) {
-      container.innerHTML = "<div style='font-size:13px;color:#6b7280;text-align:center;padding:10px 0;'>Nenhum relato enviado ainda. Seja o primeiro morador a informar!</div>";
+      container.innerHTML = `<div style='font-size:13px;color:#6b7280;text-align:center;padding:10px 0;'>Nenhum relato em <b>${localAtual.regiaoChat}</b> ainda. Seja o primeiro morador a informar!</div>`;
       return;
     }
     comentarios.forEach(c => {
       const div = document.createElement('div');
       div.className = 'comment-item';
-      const botaoApagar = modoAdmin ? `<button type="button" class="delete-btn" onclick="apagarComentario('${c.firebaseKey}')">🗑️</button>` : "";
-      div.innerHTML = `<div><div class="comment-meta">Morador • ${c.data}</div><div class="comment-text">${c.texto}</div></div>${botaoApagar}`;
+      const metaDiv = document.createElement('div');
+      metaDiv.className = 'comment-meta';
+      metaDiv.textContent = `${c.local || localAtual.regiaoChat} • ${c.data}`;
+
+      const textDiv = document.createElement('div');
+      textDiv.className = 'comment-text';
+      textDiv.textContent = c.texto;
+
+      div.appendChild(metaDiv);
+      div.appendChild(textDiv);
       container.appendChild(div);
     });
   }
 
   async function adicionarComentario() {
     const input = document.getElementById('comentarioInput');
-    if (!input.value.trim()) return;
+    const texto = input.value.trim();
+    if (!texto) return;
+
+    if (Date.now() - ultimoEnvio < 15000) {
+      mostrarAvisoApp("Aguarde 15 segundos antes de enviar outro relato.", true);
+      return;
+    }
+
+    if (!mensagemPermitida(texto)) {
+      mostrarAvisoApp("Mensagem bloqueada pelo filtro (sem links ou palavras proibidas).", true);
+      return;
+    }
+
     const agora = new Date();
     const dataFormatada = agora.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' às ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-    const novo = { id: Date.now(), texto: input.value.trim(), data: dataFormatada };
+    const chave = gerarChaveRegiao(localAtual.regiaoChat);
+    const novo = { texto: texto, local: localAtual.nome, data: dataFormatada };
     input.value = "";
 
     try {
-      const resp = await fetch(FIREBASE_URL + "/comentarios.json", {
+      const resp = await fetch(`${FIREBASE_URL}/comentarios/${chave}.json`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(novo)
       });
       if (!resp.ok) throw new Error("Permissão");
-      mostrarAvisoApp("Relato publicado com sucesso!");
+      ultimoEnvio = Date.now();
+        mostrarAvisoApp("Relato publicado em " + localAtual.regiaoChat + "!");
       carregarComentarios();
     } catch (e) {
-      mostrarAvisoApp("Verifique as Regras no Firebase (read/write: true).", true);
+      mostrarAvisoApp("Configure seu link do Firebase no código.", true);
     }
-  }
-
-  async function apagarComentario(firebaseKey) {
-    if (!modoAdmin) return;
-    try {
-      await fetch(FIREBASE_URL + "/comentarios/" + firebaseKey + ".json", { method: "DELETE" });
-      mostrarAvisoApp("Comentário removido.");
-      carregarComentarios();
-    } catch (e) {}
   }
 
   carregarComentarios();
