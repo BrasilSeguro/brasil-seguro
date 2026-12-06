@@ -512,14 +512,14 @@
     });
   }
 
-  function adicionarComentario() {
+    function adicionarComentario() {
     const input = document.getElementById('comentarioInput');
     const texto = input.value.trim();
     if (!texto) return;
 
     const agora = new Date();
     const hora = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-      const chave = obterChaveStorage();
+    const chave = obterChaveStorage();
     const salvos = JSON.parse(localStorage.getItem(chave) || "[]");
 
     salvos.unshift({ local: localAtual.nome, hora: hora, texto: texto, proprio: true });
