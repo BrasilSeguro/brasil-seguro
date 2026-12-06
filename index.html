@@ -145,33 +145,42 @@
     lng: LNG_PADRAO,
     status: "verde",
     emoji: "🟢",
-  tituloStatus: "Sem Chuva",
-desc: "Monitoramento meteorológico e ambiental ativo."
-};
-let map = null;
-let circuloRadar = null;
-let marcadorCentro = null;
-(function carregarLeaflet() {
-const base = "jsdelivr.net";
-const css = document.createElement('link');
-css.rel = 'stylesheet';
-css.href = base + 'leaflet.css';
-document.head.appendChild(css);
-const script = document.createElement('script');
-script.src = base + 'leaflet.js';
-script.onload = function() {
-iniciarMapaInterativo();
-sincronizarClimaERiscos();
-usarMinhaLocalizacao(false);
-};
-document.body.appendChild(script);
-})();
+    tituloStatus: "Sem Chuva",
+    desc: "Monitoramento meteorológico e ambiental ativo."
+  };
+
+  let map = null;
+  let circuloRadar = null;
+  let marcadorCentro = null;
+
+  function atualizarRelogio() {
+    const agora = new Date();
+    document.getElementById('relogio').innerText = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    document.getElementById('dataAtual').innerText = agora.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+  setInterval(atualizarRelogio, 1000);
+  atualizarRelogio();
+
+  (function carregarLeaflet() {
+    const base = "https://jsdelivr.net";
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = base + 'leaflet.css';
+    document.head.appendChild(css);
+
+    const script = document.createElement('script');
+    script.src = base + 'leaflet.js';
+    script.onload = function() {
+      iniciarMapaInterativo();
+      sincronizarClimaERiscos();
+      usarMinhaLocalizacao(false);
+    };
+    document.body.appendChild(script);
+  })();
+
   function iniciarMapaInterativo() {
     if (typeof L === 'undefined') return;
-    const limitesBrasil = L.latLngBounds(
-      L.latLng(-34.5, -74.8),
-      L.latLng(6.0, -33.5)
-    );
+    const limitesBrasil = L.latLngBounds(L.latLng(-34.5, -74.8), L.latLng(6.0, -33.5));
 
     map = L.map('map', {
       zoomControl: true,
@@ -180,8 +189,7 @@ document.body.appendChild(script);
       maxBoundsViscosity: 1.0
     }).setView([localAtual.lat, localAtual.lng], 13);
 
-    const osm = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
-    L.tileLayer(osm, { maxZoom: 19 }).addTo(map);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(map);
 
     circuloRadar = L.circle([localAtual.lat, localAtual.lng], {
       radius: 1500, color: '#16a34a', fillColor: '#22c55e', fillOpacity: 0.22, weight: 2
@@ -192,14 +200,10 @@ document.body.appendChild(script);
   }
 
   function gerarChaveRegiao(texto) {
-    return texto
-      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^a-zA-Z0-9]/g, "_")
-      .replace(/_+/g, "_")
-      .toLowerCase();
+    return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]/g, "_").replace(/_+/g, "_").toLowerCase();
   }
 
-  function usarMinhaLocalizacao(manual = false) {
+  function usarMinhaLocalizacao(manual) {
     if (!navigator.geolocation) {
       if (manual) mostrarAvisoApp("GPS não suportado neste aparelho.", true);
       return;
@@ -207,7 +211,7 @@ document.body.appendChild(script);
     if (manual) mostrarAvisoApp("Localizando via GPS...");
 
     navigator.geolocation.getCurrentPosition(
-      async (pos) => {
+      async function(pos) {
         const lat = pos.coords.latitude;
         const lon = pos.coords.longitude;
         localAtual.lat = lat;
@@ -217,8 +221,7 @@ document.body.appendChild(script);
         let cidade = "Minha Região";
 
         try {
-          const urlRev = "https://openstreetmap.org" + lat + "&lon=" + lon;
-          const resp = await fetch(urlRev);
+          const resp = await fetch("https://openstreetmap.org" + lat + "&lon=" + lon);
           const dados = await resp.json();
           const addr = dados.address || {};
           cidade = addr.city || addr.town || addr.village || addr.municipality || "Minha Região";
@@ -243,7 +246,7 @@ document.body.appendChild(script);
         if (marcadorCentro) marcadorCentro.openPopup();
         mostrarAvisoApp("Localizado: " + cidade);
       },
-      () => {
+      function() {
         if (manual) mostrarAvisoApp("Permissão de localização negada.", true);
       },
       { enableHighAccuracy: true, timeout: 8000 }
@@ -258,8 +261,7 @@ document.body.appendChild(script);
 
     mostrarAvisoApp("Buscando local no Brasil...");
     try {
-      const apiNom = "https://openstreetmap.org" + encodeURIComponent(termo);
-      const resp = await fetch(apiNom);
+      const resp = await fetch("https://openstreetmap.org" + encodeURIComponent(termo));
       const resultados = await resp.json();
       if (resultados && resultados.length > 0 && map) {
         const item = resultados[0];
@@ -291,8 +293,7 @@ document.body.appendChild(script);
       mostrarAvisoApp("Erro ao buscar endereço.", true);
     }
   }
-
-  function voltarPadrao() {
+    function voltarPadrao() {
     localAtual.nome = "Plano Piloto, Brasília";
     localAtual.regiaoChat = "Brasília";
     localAtual.lat = LAT_PADRAO;
@@ -313,7 +314,7 @@ document.body.appendChild(script);
     const btn = document.getElementById('btnExpandir');
     wrapper.classList.toggle('expanded');
     btn.innerText = wrapper.classList.contains('expanded') ? "✖ Reduzir Mapa" : "⛶ Expandir Mapa";
-    setTimeout(() => { if (map) map.invalidateSize(); }, 320);
+    setTimeout(function() { if (map) map.invalidateSize(); }, 320);
   }
 
   function atualizarVisualMapa() {
@@ -326,14 +327,6 @@ document.body.appendChild(script);
     circuloRadar.setStyle({ color: cor, fillColor: cor });
     marcadorCentro.setPopupContent("<b>" + localAtual.emoji + " " + localAtual.nome + "</b><br>Status: <b>" + localAtual.tituloStatus + "</b><br>" + localAtual.desc);
   }
-
-  function atualizarRelogio() {
-    const agora = new Date();
-    document.getElementById('relogio').innerText = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-    document.getElementById('dataAtual').innerText = agora.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
-  }
-  setInterval(atualizarRelogio, 1000);
-  atualizarRelogio();
 
   async function sincronizarClimaERiscos() {
     try {
@@ -402,140 +395,155 @@ document.body.appendChild(script);
         document.getElementById('climaStatus').innerText = "Seguro (" + chanceProxima + "% chuva)";
       }
 
-  let statusArTexto = qualidadeAr <= 50 ? "Boa 🟢" : (qualidadeAr <= 100 ? "Moderada 🟡" : "Ruim/Crítica 🔴");
-document.getElementById('detalhesClima').innerHTML =
-"📍 Região: " + localAtual.nome + "
-" +
-"🌡️ Temperatura: " + temp + "°C (Sensação: " + sensacao + "°C)
-" +
-"🌧️ Chuva Atual: " + chuvaMm + " mm/h | Previsão (3h): " + chanceProxima + "%
-" +
-"😷 Qualidade do Ar: " + statusArTexto + " (Índice AQI: " + qualidadeAr + ")
-" +
-"💧 Umidade: " + umidade + "% | 💨 Vento: " + vento + " km/h";
-} catch (e) {
-document.getElementById('climaStatus').innerText = "Erro de conexão";
-}
-atualizarVisualMapa();
-renderizarLista();
-}
-function renderizarLista() {
-const lista = document.getElementById('listaRiscos');
-lista.innerHTML = "";
-const alertasAtivos = localAtual.status !== "verde" ? 1 : 0;
-const div = document.createElement('div');
-div.className = "risk-item " + localAtual.status;
-div.innerHTML = "" + localAtual.nome + "" + localAtual.emoji + " " + localAtual.tituloStatus + "" + localAtual.desc + "";
-div.onclick = () => {
-if (map) {
-map.setView([localAtual.lat, localAtual.lng], 14);
-if (marcadorCentro) marcadorCentro.openPopup();
-}
-};
-lista.appendChild(div);
-const header = document.getElementById('riskHeader');
-const title = document.getElementById('riskHeaderTitle');
-const badge = document.getElementById('contadorRiscos');
-header.className = "risk-header";
-if (localAtual.status === "vermelho") {
-header.classList.add("alerta-vermelho");
-title.innerText = "🚨 Alerta Crítico Ativo";
-} else if (localAtual.status === "azul") {
-header.classList.add("alerta-azul");
-title.innerText = "🌧️ Chuva Registrada";
-} else if (localAtual.status === "amarelo") {
-header.classList.add("alerta-amarelo");
-title.innerText = "⚠️ Atenção • Previsão";
-} else {
-title.innerText = "✅ Monitoramento Geral";
-}
-badge.innerText = alertasAtivos;
-}
-function toggleRiscos() {
-const lista = document.getElementById('listaRiscos');
-lista.style.display = (lista.style.display === 'none') ? 'flex' : 'none';
-}
-function toggleClima() {
-document.getElementById('detalhesClima').classList.toggle('open');
-}
-function mostrarAvisoApp(texto, isErro = false) {
-const tag = document.getElementById('mapTag');
-if (!tag) return;
-tag.innerText = (isErro ? "⚠️ " : "🔎 ") + texto;
-tag.style.background = isErro ? "rgba(185, 28, 28, 0.94)" : "rgba(17, 24, 39, 0.88)";
-setTimeout(() => {
-tag.innerText = "🇧🇷 Monitoramento Ativo • " + localAtual.regiaoChat;
-tag.style.background = "rgba(17, 24, 39, 0.88)";
-}, 3500);
-}
-function obterChaveStorage() {
-return "brasil_seguro_relatos_" + gerarChaveRegiao(localAtual.regiaoChat);
-}
-function carregarComentarios() {
-const lista = document.getElementById('listaComentarios');
-if (!lista) return;
-const salvos = JSON.parse(localStorage.getItem(obterChaveStorage()) || "[]");
-lista.innerHTML = "";
-if (salvos.length === 0) {
-lista.innerHTML = "Nenhum relato recente em " + localAtual.regiaoChat + ". Seja o primeiro!";
-return;
-}
-salvos.forEach((item, index) => {
-const div = document.createElement('div');
-div.className = "comment-item";
-const info = document.createElement('div');
-info.style.flex = "1";
-const meta = document.createElement('div');
-meta.className = "comment-meta";
-meta.innerText = "📍 " + item.local + " • " + item.hora;
-const txt = document.createElement('div');
-txt.className = "comment-text";
-txt.innerText = item.texto;
-info.appendChild(meta);
-info.appendChild(txt);
-div.appendChild(info);
-if (item.proprio) {
-const btnDel = document.createElement('button');
-btnDel.type = "button";
-btnDel.className = "delete-own-btn";
-btnDel.innerText = "Apagar";
-btnDel.onclick = () => apagarComentario(index);
-div.appendChild(btnDel);
-}
-lista.appendChild(div);
-});
-}
-function adicionarComentario() {
-const input = document.getElementById('comentarioInput');
-const texto = input.value.trim();
-if (!texto) return;
-const agora = new Date();
-const hora = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-const chave = obterChaveStorage();
-const salvos = JSON.parse(localStorage.getItem(chave) || "[]");
-salvos.unshift({
-local: localAtual.nome,
-hora: hora,
-texto: texto,
-proprio: true
-});
-localStorage.setItem(chave, JSON.stringify(salvos.slice(0, 30)));
-input.value = "";
-carregarComentarios();
-}
-function apagarComentario(index) {
-const chave = obterChaveStorage();
-const salvos = JSON.parse(localStorage.getItem(chave) || "[]");
-salvos.splice(index, 1);
-localStorage.setItem(chave, JSON.stringify(salvos));
-carregarComentarios();
-}
-document.getElementById('comentarioInput').addEventListener('keydown', function(e) {
-if (e.key === 'Enter') {
-e.preventDefault();
-adicionarComentario();
-}
-});
-carregarComentarios();
+      let statusArTexto = qualidadeAr <= 50 ? "Boa 🟢" : (qualidadeAr <= 100 ? "Moderada 🟡" : "Ruim/Crítica 🔴");
+      document.getElementById('detalhesClima').innerHTML =
+        "<strong>📍 Região:</strong> " + localAtual.nome + "<br>" +
+        "<strong>🌡️ Temperatura:</strong> " + temp + "°C (Sensação: " + sensacao + "°C)<br>" +
+        "<strong>🌧️ Chuva Atual:</strong> " + chuvaMm + " mm/h | <strong>Previsão (3h):</strong> " + chanceProxima + "%<br>" +
+        "<strong>😷 Qualidade do Ar:</strong> " + statusArTexto + " (Índice AQI: " + qualidadeAr + ")<br>" +
+        "<strong>💧 Umidade:</strong> " + umidade + "% | <strong>💨 Vento:</strong> " + vento + " km/h";
+    } catch (e) {
+      document.getElementById('climaStatus').innerText = "Erro de conexão";
+    }
+    atualizarVisualMapa();
+    renderizarLista();
+  }
 
-  
+  function renderizarLista() {
+    const lista = document.getElementById('listaRiscos');
+    lista.innerHTML = "";
+    const alertasAtivos = localAtual.status !== "verde" ? 1 : 0;
+
+    const div = document.createElement('div');
+    div.className = "risk-item " + localAtual.status;
+    div.innerHTML = "<div class='risk-title'><span>" + localAtual.nome + "</span><span>" + localAtual.emoji + " " + localAtual.tituloStatus + "</span></div><div class='risk-desc'>" + localAtual.desc + "</div>";
+    div.onclick = function() {
+      if (map) {
+        map.setView([localAtual.lat, localAtual.lng], 14);
+        if (marcadorCentro) marcadorCentro.openPopup();
+      }
+    };
+    lista.appendChild(div);
+
+    const header = document.getElementById('riskHeader');
+    const title = document.getElementById('riskHeaderTitle');
+    const badge = document.getElementById('contadorRiscos');
+
+    header.className = "risk-header";
+    if (localAtual.status === "vermelho") {
+      header.classList.add("alerta-vermelho");
+      title.innerText = "🚨 Alerta Crítico Ativo";
+    } else if (localAtual.status === "azul") {
+      header.classList.add("alerta-azul");
+      title.innerText = "🌧️ Chuva Registrada";
+    } else if (localAtual.status === "amarelo") {
+      header.classList.add("alerta-amarelo");
+      title.innerText = "⚠️ Atenção • Previsão";
+    } else {
+      title.innerText = "✅ Monitoramento Geral";
+    }
+    badge.innerText = alertasAtivos;
+  }
+
+  function toggleRiscos() {
+    const lista = document.getElementById('listaRiscos');
+    lista.style.display = (lista.style.display === 'none') ? 'flex' : 'none';
+  }
+
+  function toggleClima() {
+    document.getElementById('detalhesClima').classList.toggle('open');
+  }
+
+  function mostrarAvisoApp(texto, isErro) {
+    const tag = document.getElementById('mapTag');
+    if (!tag) return;
+    tag.innerText = (isErro ? "⚠️ " : "🔎 ") + texto;
+    tag.style.background = isErro ? "rgba(185, 28, 28, 0.94)" : "rgba(17, 24, 39, 0.88)";
+    setTimeout(function() {
+      tag.innerText = "🇧🇷 Monitoramento Ativo • " + localAtual.regiaoChat;
+      tag.style.background = "rgba(17, 24, 39, 0.88)";
+    }, 3500);
+  }
+
+  function obterChaveStorage() {
+    return "brasil_seguro_relatos_" + gerarChaveRegiao(localAtual.regiaoChat);
+  }
+
+  function carregarComentarios() {
+    const lista = document.getElementById('listaComentarios');
+    if (!lista) return;
+    const salvos = JSON.parse(localStorage.getItem(obterChaveStorage()) || "[]");
+    lista.innerHTML = "";
+
+    if (salvos.length === 0) {
+      lista.innerHTML = "<div style='font-size:12px; color:#6b7280; text-align:center; padding:10px 0;'>Nenhum relato recente em " + localAtual.regiaoChat + ". Seja o primeiro!</div>";
+      return;
+    }
+
+    salvos.forEach(function(item, index) {
+      const div = document.createElement('div');
+      div.className = "comment-item";
+
+      const info = document.createElement('div');
+      info.style.flex = "1";
+
+      const meta = document.createElement('div');
+      meta.className = "comment-meta";
+      meta.innerText = "📍 " + item.local + " • " + item.hora;
+
+      const txt = document.createElement('div');
+      txt.className = "comment-text";
+      txt.innerText = item.texto;
+
+      info.appendChild(meta);
+      info.appendChild(txt);
+      div.appendChild(info);
+
+      if (item.proprio) {
+        const btnDel = document.createElement('button');
+        btnDel.type = "button";
+        btnDel.className = "delete-own-btn";
+        btnDel.innerText = "Apagar";
+        btnDel.onclick = function() { apagarComentario(index); };
+        div.appendChild(btnDel);
+      }
+
+      lista.appendChild(div);
+    });
+  }
+
+  function adicionarComentario() {
+    const input = document.getElementById('comentarioInput');
+    const texto = input.value.trim();
+    if (!texto) return;
+
+    const agora = new Date();
+    const hora = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      const chave = obterChaveStorage();
+    const salvos = JSON.parse(localStorage.getItem(chave) || "[]");
+
+    salvos.unshift({ local: localAtual.nome, hora: hora, texto: texto, proprio: true });
+    localStorage.setItem(chave, JSON.stringify(salvos.slice(0, 30)));
+    input.value = "";
+    carregarComentarios();
+  }
+
+  function apagarComentario(index) {
+    const chave = obterChaveStorage();
+    const salvos = JSON.parse(localStorage.getItem(chave) || "[]");
+    salvos.splice(index, 1);
+    localStorage.setItem(chave, JSON.stringify(salvos));
+    carregarComentarios();
+  }
+
+  document.getElementById('comentarioInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      adicionarComentario();
+    }
+  });
+
+  carregarComentarios();
+</script>
+</body>
+</html>
