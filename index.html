@@ -527,10 +527,15 @@
     }
   });
 
-  iniciarMapaInterativo();
+    try {
+    iniciarMapaInterativo();
+  } catch (errMapa) {
+    document.getElementById('mapTag').innerText = "Erro mapa: " + errMapa.message;
+  }
+
   sincronizarClimaERiscos();
-  usarMinhaLocalizacao(false);
   carregarComentarios();
 </script>
 </body>
 </html>
+
