@@ -4,7 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Brasil Seguro - Monitoramento de Chuvas e Riscos em Tempo Real</title>
-  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="stylesheet" href="https://unpkg.com" />
+  <script src="https://unpkg.com"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
     input, textarea, .comment-text, .modal-body-text { -webkit-user-select: text; user-select: text; }
@@ -541,7 +542,7 @@
   }
     (function carregarFirebaseAuth() {
     if (!firebaseConfig.apiKey || firebaseConfig.apiKey === "COLE_SUA_API_KEY_AQUI") return;
-    const baseFb = "https://" + "https://gstatic.com";
+    const baseFb = "https://gstatic.com";
     const s1 = document.createElement('script');
     s1.src = baseFb + "firebase-app-compat.js";
     s1.onload = function() {
@@ -712,24 +713,7 @@
     };
     reader.readAsDataURL(file);
   }
-    (function carregarLeaflet() {
-    const css = document.createElement('link');
-    css.rel = 'stylesheet';
-    css.href = 'https://jsdelivr.net';
-    document.head.appendChild(css);
-
-    const script = document.createElement('script');
-    script.src = 'https://jsdelivr.net';
-    script.onload = function() {
-      setTimeout(function() {
-        iniciarMapaInterativo();
-        atualizarVisualMapa();
-      }, 150);
-    };
-    document.body.appendChild(script);
-  })();
-
-  function aplicarEstiloTileMapa() {
+    function aplicarEstiloTileMapa() {
     if (!map || typeof L === 'undefined') return;
     if (camadaTileAtual) map.removeLayer(camadaTileAtual);
     const urlTile = estiloMapaEscuro
@@ -739,7 +723,10 @@
   }
 
   function iniciarMapaInterativo() {
-    if (typeof L === 'undefined') return;
+    if (typeof L === 'undefined') {
+      document.getElementById('mapTag').innerText = "⚠️ Falha ao carregar biblioteca do mapa";
+      return;
+    }
     const limitesBrasil = L.latLngBounds(L.latLng(-34.5, -74.8), L.latLng(6.0, -33.5));
 
     map = L.map('map', {
@@ -758,7 +745,7 @@
     marcadorCentro = L.marker([localAtual.lat, localAtual.lng]).addTo(map)
       .bindPopup("<b>🟢 " + localAtual.nome + "</b><br>Monitorado em tempo real.");
 
-    setTimeout(function() { if (map) map.invalidateSize(); }, 300);
+    setTimeout(function() { if (map) map.invalidateSize(); }, 250);
 
     map.on('moveend zoomend', function() {
       clearTimeout(timerZoomBairro);
@@ -963,12 +950,13 @@
         carregarComentarios();
         marcadorCentro.openPopup();
       } else {
-  mostrarAvisoApp("Local não encontrado no Brasil.", true);
-}
-} catch (e) {
-mostrarAvisoApp("Erro ao buscar endereço.", true);
-}
+        mostrarAvisoApp("Local não encontrado no Brasil.", true);
+      }
+    } catch (e) {
+      mostrarAvisoApp("Erro ao buscar endereço.", true);
+    }
   }
+
   function voltarPadrao() {
     localAtual.nome = "Brasília, DF";
     localAtual.cidadeBase = "Brasília";
@@ -978,7 +966,7 @@ mostrarAvisoApp("Erro ao buscar endereço.", true);
     localAtual.lng = LNG_PADRAO;
     if (map) {
       map.setView([LAT_PADRAO, LNG_PADRAO], 12);
-      circuloRadar.setLatLng([LAT_PADRAO, LNG_PADRAO]);
+        circuloRadar.setLatLng([LAT_PADRAO, LNG_PADRAO]);
       circuloRadar.setRadius(3500);
       marcadorCentro.setLatLng([LAT_PADRAO, LNG_PADRAO]);
     }
@@ -1019,9 +1007,9 @@ mostrarAvisoApp("Erro ao buscar endereço.", true);
 
   async function sincronizarClimaERiscos() {
     try {
-      const apiClima = "https://open-meteo.com" + localAtual.lat + "&longitude=" + localAtual.lng + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,wind_speed_10m&hourly=precipitation_probability&timezone=America%2FSao_Paulo&forecast_days=1";
+      const apiClima = "https://open-meteo.com" + localAtual.lat + "&longitude=" + localAtual.lng + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,wind_speed_10m&hourly=precipitation_probability&timezone=auto&forecast_days=1";
       const respClima = await fetch(apiClima);
-      if (!respClima.ok) throw new Error("Falha clima");
+      if (!respClima.ok) throw new Error("HTTP " + respClima.status);
       const dadosClima = await respClima.json();
 
       let qualidadeAr = 0;
@@ -1101,7 +1089,7 @@ mostrarAvisoApp("Erro ao buscar endereço.", true);
         "<strong>😷 Qualidade do Ar:</strong> " + statusArTexto + " (Índice AQI: " + qualidadeAr + ")<br>" +
         "<strong>💧 Umidade:</strong> " + umidade + "% | <strong>💨 Vento:</strong> " + vento + " km/h";
     } catch (e) {
-      document.getElementById('climaStatus').innerText = "Erro de conexão";
+      document.getElementById('climaStatus').innerText = "Erro: " + (e.message || "rede");
     }
     atualizarVisualMapa();
     renderizarLista();
@@ -1315,7 +1303,7 @@ mostrarAvisoApp("Erro ao buscar endereço.", true);
     } catch (e) {
       lista.innerHTML = "<div style='font-size:12px; color:#dc2626; text-align:center; padding:10px 0;'>Não foi possível conectar ao chat agora.</div>";
     }
-      }
+                                           }
     async function votarRelato(id, tipo, itemAtual) {
     if (!usuarioAtual || !perfilUsuario) {
       abrirModal('modalLogin');
@@ -1508,6 +1496,7 @@ mostrarAvisoApp("Erro ao buscar endereço.", true);
     }
   });
 
+  iniciarMapaInterativo();
   sincronizarClimaERiscos();
   setTimeout(function() {
     if (prefGpsAuto) usarMinhaLocalizacao(false);
