@@ -712,15 +712,15 @@
     };
     reader.readAsDataURL(file);
         }
-    (function carregarLeaflet() {
-    const base = "https://" + "https://cloudflare.com";
+      (function carregarLeaflet() {
+    const base = "https://" + "https://unpkg.com";
     const css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = base + 'leaflet.min.css';
+    css.href = base + 'leaflet.css';
     document.head.appendChild(css);
 
     const script = document.createElement('script');
-    script.src = base + 'leaflet.min.js';
+    script.src = base + 'leaflet.js';
     script.onload = function() {
       iniciarMapaInterativo();
       atualizarVisualMapa();
@@ -731,9 +731,10 @@
   function aplicarEstiloTileMapa() {
     if (!map || typeof L === 'undefined') return;
     if (camadaTileAtual) map.removeLayer(camadaTileAtual);
-    const estilo = estiloMapaEscuro ? "dark_all" : "rastertiles/voyager";
-    const urlCarto = "https://" + "{s}about:sanitized" + estilo + "/{z}/{x}/{y}.png";
-    camadaTileAtual = L.tileLayer(urlCarto, { subdomains: "abcd", maxZoom: 19 }).addTo(map);
+    const urlTile = estiloMapaEscuro
+      ? "https://" + "{s}about:sanitized{z}/{x}/{y}.png"
+      : "https://" + "{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+    camadaTileAtual = L.tileLayer(urlTile, { maxZoom: 19 }).addTo(map);
   }
 
   function iniciarMapaInterativo() {
