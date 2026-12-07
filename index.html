@@ -4,14 +4,52 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Brasil Seguro - Monitoramento de Chuvas e Riscos em Tempo Real</title>
-    <meta name="referrer" content="no-referrer">
+  <meta name="referrer" content="no-referrer">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
-    input, textarea, .comment-text { -webkit-user-select: text; user-select: text; }
-    body { background: #f2f4f7; color: #1f2937; padding-bottom: 30px; }
-    header { background: #14532d; color: white; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
-    header h1 { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-    header span { font-size: 11px; background: rgba(255,255,255,0.2); padding: 3px 8px; border-radius: 12px; }
+    input, textarea, .comment-text, .modal-body-text { -webkit-user-select: text; user-select: text; }
+    body { background: #f2f4f7; color: #1f2937; padding-bottom: 34px; }
+
+    header { background: #14532d; color: white; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 6px rgba(0,0,0,0.18); gap: 8px; }
+    .header-left { display: flex; align-items: center; gap: 10px; }
+    .menu-btn { background: rgba(255,255,255,0.15); border: none; color: white; font-size: 20px; width: 36px; height: 36px; border-radius: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    header h1 { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .login-pill { display: flex; align-items: center; gap: 7px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28); padding: 4px 10px 4px 5px; border-radius: 20px; cursor: pointer; color: white; font-size: 12px; font-weight: 700; max-width: 155px; }
+    .avatar-circle { width: 26px; height: 26px; border-radius: 50%; background: #ffffff; color: #14532d; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; overflow: hidden; flex-shrink: 0; }
+    .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
+    .login-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.52); z-index: 1500; display: none; }
+    .drawer-backdrop.open { display: block; }
+    .side-drawer { position: fixed; top: 0; left: 0; bottom: 0; width: 275px; max-width: 78vw; background: #ffffff; z-index: 1600; transform: translateX(-105%); transition: transform 0.25s ease; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 4px 0 18px rgba(0,0,0,0.25); }
+    .side-drawer.open { transform: translateX(0); }
+    .drawer-top { background: #14532d; color: white; padding: 18px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .drawer-top h2 { font-size: 16px; }
+    .drawer-close { background: rgba(255,255,255,0.2); border: none; color: white; width: 30px; height: 30px; border-radius: 8px; font-size: 16px; cursor: pointer; }
+    .drawer-list { padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; flex: 1; }
+    .drawer-item { display: flex; justify-content: space-between; align-items: center; padding: 11px 10px; border-radius: 10px; background: #f9fafb; border: 1px solid #e5e7eb; font-size: 13px; font-weight: 600; color: #1f2937; cursor: pointer; gap: 8px; }
+    .drawer-item small { display: block; font-size: 11px; color: #6b7280; font-weight: 400; margin-top: 2px; }
+    .switch-toggle { width: 40px; height: 22px; background: #d1d5db; border-radius: 20px; position: relative; transition: 0.2s; flex-shrink: 0; }
+    .switch-toggle::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; background: white; border-radius: 50%; transition: 0.2s; }
+    .switch-toggle.on { background: #16a34a; }
+    .switch-toggle.on::after { left: 20px; }
+    .drawer-footer { padding: 12px 14px; border-top: 1px solid #e5e7eb; font-size: 11px; color: #6b7280; text-align: center; background: #f9fafb; }
+
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-overlay.open { display: flex; }
+    .modal-card { background: white; width: 100%; max-width: 390px; border-radius: 16px; padding: 18px; box-shadow: 0 10px 28px rgba(0,0,0,0.28); max-height: 88vh; overflow-y: auto; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-header h3 { font-size: 16px; color: #111827; }
+    .modal-x { background: #f3f4f6; border: none; width: 28px; height: 28px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .modal-input { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 14px; margin-top: 6px; }
+    .char-counter { font-size: 11px; color: #6b7280; text-align: right; margin-top: 3px; }
+    .btn-primary { width: 100%; background: #14532d; color: white; border: none; padding: 11px; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 10px; }
+    .btn-google { width: 100%; background: #ffffff; color: #1f2937; border: 1px solid #d1d5db; padding: 11px; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; }
+    .btn-secondary { width: 100%; background: #f3f4f6; color: #1f2937; border: none; padding: 10px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; margin-top: 8px; }
+    .btn-danger { width: 100%; background: #fee2e2; color: #dc2626; border: none; padding: 10px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; margin-top: 8px; }
+    .profile-avatar-big { width: 74px; height: 74px; border-radius: 50%; background: #e5e7eb; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; color: #14532d; overflow: hidden; border: 3px solid #14532d; }
+    .profile-avatar-big img { width: 100%; height: 100%; object-fit: cover; }
+
     .container { max-width: 500px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
     .search-box { background: white; border-radius: 12px; padding: 8px 12px; display: flex; align-items: center; gap: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
     .search-box input { border: none; outline: none; width: 100%; font-size: 15px; }
@@ -24,6 +62,7 @@
     .weather-row { display: flex; align-items: center; gap: 8px; }
     .temp-val { font-size: 22px; font-weight: 700; color: #14532d; }
     .weather-desc { font-size: 11px; color: #4b5563; }
+
     #map-wrapper { position: relative; height: 300px; width: 100%; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.12); background: #e5e7eb; transition: height 0.3s ease; }
     #map-wrapper.expanded { height: 76vh; }
     #map { width: 100%; height: 100%; z-index: 1; }
@@ -32,8 +71,8 @@
     .map-btn { background: rgba(17, 24, 39, 0.88); color: white; border: none; border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.25); }
     .map-btn.green { background: rgba(20, 83, 45, 0.94); }
     .map-btn.blue { background: rgba(29, 78, 216, 0.94); }
-    .map-overlay-tag { position: absolute; bottom: 8px; left: 8px; background: rgba(17, 24, 39, 0.88); color: white; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 8px; z-index: 800; pointer-events: none; }
-    .risk-header { background: #14532d; color: white; border-radius: 14px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: background 0.3s; }
+    .map-overlay-tag { position: absolute; bottom: 8px; left: 8px; background: rgba(17, 24, 39, 0.88); color: white; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 8px; z-index: 800; pointer-events: none; max-width: 75%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .risk-header { background: #14532d; color: white; border-radius: 14px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: background 0.3s; }
     .risk-header.alerta-azul { background: #1d4ed8; }
     .risk-header.alerta-amarelo { background: #b45309; }
     .risk-header.alerta-vermelho { background: #b91c1c; }
@@ -45,37 +84,222 @@
     .risk-item.vermelho { border-left-color: #ef4444; }
     .risk-title { font-weight: 700; font-size: 14px; display: flex; justify-content: space-between; gap: 6px; }
     .risk-desc { font-size: 12px; color: #4b5563; margin-top: 3px; }
+
     .legend-bar { display: flex; justify-content: space-around; background: white; padding: 8px; border-radius: 10px; font-size: 11px; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
     .legend-item { display: flex; align-items: center; gap: 4px; }
     .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
     .climate-btn { background: white; border-radius: 14px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.08); font-weight: 600; font-size: 14px; }
     .climate-details { display: none; background: white; border-radius: 14px; padding: 14px; margin-top: 6px; font-size: 13px; line-height: 1.6; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
     .climate-details.open { display: block; }
+
     .comments-section { background: white; border-radius: 14px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-    .comments-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .comments-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 6px; }
     .comments-header h3 { font-size: 15px; }
     .region-pill { font-size: 11px; background: #ecfdf5; color: #14532d; border: 1px solid #a7f3d0; padding: 3px 8px; border-radius: 10px; font-weight: 700; }
-    .comment-form { display: flex; gap: 8px; margin-bottom: 12px; }
+    .comment-form { display: flex; gap: 8px; margin-bottom: 6px; }
     .comment-form input { flex: 1; padding: 10px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 14px; }
     .comment-form button { background: #14532d; color: white; border: none; padding: 0 14px; border-radius: 10px; font-weight: 600; cursor: pointer; }
-    .comment-item { border-top: 1px solid #f3f4f6; padding: 10px 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .comment-meta { font-size: 11px; color: #6b7280; margin-bottom: 2px; }
-    .comment-text { font-size: 14px; color: #111827; word-break: break-word; }
-    .delete-own-btn { background: #fee2e2; color: #dc2626; border: none; border-radius: 8px; padding: 5px 8px; font-size: 11px; font-weight: 600; cursor: pointer; flex-shrink: 0; }
+    .login-notice { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; font-size: 12px; padding: 10px; border-radius: 10px; text-align: center; margin-bottom: 10px; cursor: pointer; font-weight: 600; }
+
+    .comment-item { border-top: 1px solid #f3f4f6; padding: 11px 0; display: flex; flex-direction: column; gap: 6px; }
+    .comment-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .comment-author-box { display: flex; align-items: center; gap: 7px; }
+    .comment-avatar { width: 24px; height: 24px; border-radius: 50%; background: #14532d; color: white; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
+    .comment-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .comment-nick { font-size: 12px; font-weight: 700; color: #111827; }
+    .comment-meta { font-size: 11px; color: #6b7280; }
+    .comment-text { font-size: 14px; color: #111827; word-break: break-word; line-height: 1.4; }
+    .radar-check-tag { font-size: 11px; padding: 3px 8px; border-radius: 6px; display: inline-block; width: fit-content; font-weight: 600; }
+    .radar-check-tag.ok { background: #ecfdf5; color: #047857; }
+    .radar-check-tag.warn { background: #fef3c7; color: #b45309; }
+
+    .comment-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; }
+    .vote-btn { background: #f3f4f6; border: 1px solid #e5e7eb; color: #374151; border-radius: 8px; padding: 4px 8px; font-size: 11px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+    .vote-btn.active-true { background: #dcfce7; border-color: #22c55e; color: #15803d; }
+    .vote-btn.active-false { background: #fee2e2; border-color: #ef4444; color: #b91c1c; }
+    .report-btn { background: transparent; border: 1px solid #e5e7eb; color: #6b7280; border-radius: 8px; padding: 4px 8px; font-size: 11px; font-weight: 600; cursor: pointer; margin-left: auto; }
+    .delete-own-btn { background: #fee2e2; color: #dc2626; border: none; border-radius: 8px; padding: 4px 8px; font-size: 11px; font-weight: 600; cursor: pointer; }
+
+    .toast-app { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #111827; color: white; padding: 9px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; z-index: 3000; box-shadow: 0 4px 12px rgba(0,0,0,0.25); opacity: 0; pointer-events: none; transition: opacity 0.25s; max-width: 90vw; text-align: center; }
+    .toast-app.show { opacity: 1; }
+    .toast-app.error { background: #b91c1c; }
+
     footer { text-align: center; font-size: 12px; color: #6b7280; margin-top: 16px; font-weight: 600; }
   </style>
 </head>
 <body>
+
 <header>
-  <h1>🛡️ Brasil Seguro</h1>
-  <span>Monitor Nacional</span>
+  <div class="header-left">
+    <button type="button" class="menu-btn" onclick="abrirMenuLateral()" aria-label="Menu">☰</button>
+    <h1>🛡️ Brasil Seguro</h1>
+  </div>
+  <button type="button" class="login-pill" id="btnHeaderLogin" onclick="abrirModalConta()">
+    <span class="avatar-circle" id="headerAvatar">👤</span>
+    <span class="login-label" id="headerLoginText">Login</span>
+  </button>
 </header>
+
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="fecharMenuLateral()"></div>
+<aside class="side-drawer" id="sideDrawer">
+  <div>
+    <div class="drawer-top">
+      <h2>⚙️ Ajustes e Sistema</h2>
+      <button type="button" class="drawer-close" onclick="fecharMenuLateral()">✕</button>
+    </div>
+    <div class="drawer-list">
+      <div class="drawer-item" onclick="alternarPrefGps()">
+        <div>
+          📍 Localização Automática
+          <small>Detectar bairro/cidade ao abrir o app</small>
+        </div>
+        <div class="switch-toggle on" id="toggleGpsSwitch"></div>
+      </div>
+
+      <div class="drawer-item" onclick="alternarCamadaMapa()">
+        <div>
+          🗺️ Estilo do Mapa
+          <small id="textoCamadaMapa">Modo Claro (Alta Velocidade)</small>
+        </div>
+        <span>🔄</span>
+      </div>
+
+      <div class="drawer-item" onclick="alternarAvisosTela()">
+        <div>
+          🔔 Notificações na Tela
+          <small>Avisos rápidos de radar e relatos</small>
+        </div>
+        <div class="switch-toggle on" id="toggleAvisosSwitch"></div>
+      </div>
+
+      <div class="drawer-item" onclick="limparCacheApp()">
+        <div>
+          🧹 Limpar Dados Temporários
+          <small>Corrige travamentos de mapa ou busca</small>
+        </div>
+        <span>⚡</span>
+      </div>
+
+      <div class="drawer-item" onclick="fecharMenuLateral(); abrirModalPolitica();">
+        <div>
+          📜 Política de Privacidade
+          <small>Uso de GPS, relatos e proteção de dados</small>
+        </div>
+        <span>›</span>
+      </div>
+    </div>
+  </div>
+  <div class="drawer-footer">
+    <strong>Brasil Seguro • Versão 5.0</strong><br>
+    Desenvolvido por HAMC SERVICE
+  </div>
+</aside>
+
+<div class="modal-overlay" id="modalLogin">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>🔐 Entrar no Brasil Seguro</h3>
+      <button type="button" class="modal-x" onclick="fecharModal('modalLogin')">✕</button>
+    </div>
+    <p style="font-size:13px; color:#4b5563; line-height:1.45;">
+      Faça login para publicar relatos da sua região, votar na veracidade dos alertas e ajudar a comunidade.
+    </p>
+    <button type="button" class="btn-google" onclick="fazerLoginGoogle()">
+      <span>🔵</span> Continuar com Google
+    </button>
+    <button type="button" class="btn-secondary" onclick="fecharModal('modalLogin'); abrirModalPolitica();">
+      📜 Ler Política de Privacidade do Usuário
+    </button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalNickname">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>✏️ Escolha seu Nickname</h3>
+    </div>
+    <p style="font-size:13px; color:#4b5563;">
+      Para manter o chat organizado, crie um apelido curto (máximo 20 caracteres).
+    </p>
+    <input type="text" id="inputNovoNick" class="modal-input" maxlength="20" placeholder="Ex: Joao_Manaus" oninput="atualizarContador('inputNovoNick','countNick',20)">
+    <div class="char-counter" id="countNick">0/20</div>
+    <button type="button" class="btn-primary" onclick="salvarNicknameObrigatorio()">Salvar e Continuar</button>
+  </div>
+</div>
+<div class="modal-overlay" id="modalPerfil">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>👤 Meu Perfil</h3>
+      <button type="button" class="modal-x" onclick="fecharModal('modalPerfil')">✕</button>
+    </div>
+    <div class="profile-avatar-big" id="perfilAvatarPreview">👤</div>
+    <div style="text-align:center; font-size:12px; color:#6b7280; margin-bottom:10px;" id="perfilEmailTexto"></div>
+
+    <input type="file" id="inputFotoGaleria" accept="image/*" style="display:none;" onchange="processarFotoGaleria(event)">
+    <button type="button" class="btn-secondary" onclick="document.getElementById('inputFotoGaleria').click()">
+      🖼️ Alterar Foto de Perfil (Galeria)
+    </button>
+
+    <div style="margin-top:10px;">
+      <label style="font-size:12px; font-weight:700; color:#374151;">Nickname (máx. 20 caracteres):</label>
+      <input type="text" id="inputEditarNick" class="modal-input" maxlength="20" oninput="atualizarContador('inputEditarNick','countEditNick',20)">
+      <div class="char-counter" id="countEditNick">0/20</div>
+      <button type="button" class="btn-primary" onclick="atualizarNicknamePerfil()">Atualizar Nickname</button>
+    </div>
+
+    <button type="button" class="btn-secondary" onclick="fecharModal('modalPerfil'); abrirModalPolitica();">
+      📜 Política de Privacidade do Usuário
+    </button>
+    <button type="button" class="btn-secondary" onclick="alternarContaGoogle()">
+      🔄 Alternar Conta
+    </button>
+    <button type="button" class="btn-danger" onclick="deletarContaUsuario()">
+      🗑️ Deletar Conta
+    </button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalReportar">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>🚩 Reportar Relato</h3>
+      <button type="button" class="modal-x" onclick="fecharModal('modalReportar')">✕</button>
+    </div>
+    <p style="font-size:13px; color:#4b5563;">
+      Descreva o problema encontrado neste comentário (ex: informação falsa, ofensa, spam):
+    </p>
+    <textarea id="inputMotivoReport" class="modal-input" rows="3" maxlength="120" placeholder="Escreva o motivo aqui..." oninput="atualizarContador('inputMotivoReport','countReport',120)"></textarea>
+    <div class="char-counter" id="countReport">0/120</div>
+    <button type="button" class="btn-danger" onclick="enviarDenunciaRelato()">Enviar Denúncia</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalPolitica">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>📜 Política de Privacidade</h3>
+      <button type="button" class="modal-x" onclick="fecharModal('modalPolitica')">✕</button>
+    </div>
+    <div class="modal-body-text" style="font-size:12px; color:#374151; line-height:1.55; display:flex; flex-direction:column; gap:8px;">
+      <p><strong>1. Localização (GPS):</strong> Usada apenas em tempo real no seu aparelho para centralizar o radar meteorológico e identificar seu bairro ou cidade. Você pode desativar o GPS automático no menu lateral (☰).</p>
+      <p><strong>2. Conta e Perfil:</strong> Ao entrar com o Google, armazenamos apenas seu identificador único, nickname e foto escolhida para identificar seus relatos e votos.</p>
+      <p><strong>3. Relatos e Validade:</strong> Os relatos públicos duram 1 hora (ou mais enquanto receberem confirmações positivas da comunidade) e passam por verificação automática e comunitária.</p>
+      <p><strong>4. Exclusão de Dados:</strong> Você pode apagar seus próprios relatos ou excluir sua conta a qualquer momento na área de Perfil.</p>
+    </div>
+    <button type="button" class="btn-primary" onclick="fecharModal('modalPolitica')">Entendi</button>
+  </div>
+</div>
+
+<div class="toast-app" id="toastApp"></div>
+
 <div class="container">
   <div class="search-box">
     <span>🔍</span>
-    <input type="search" id="searchInput" enterkeyhint="search" placeholder="Pesquisar bairro ou cidade no Brasil..." onkeydown="if(event.key==='Enter'){event.preventDefault();buscarNoMapa();}">
+    <input type="search" id="searchInput" maxlength="60" enterkeyhint="search" placeholder="Pesquisar bairro ou cidade no Brasil..." onkeydown="if(event.key==='Enter'){event.preventDefault();buscarNoMapa();}">
     <button type="button" class="search-btn" onclick="buscarNoMapa()">Ir</button>
   </div>
+
   <div class="info-grid">
     <div class="card">
       <div class="card-label">Horário atual</div>
@@ -93,6 +317,7 @@
       </div>
     </div>
   </div>
+
   <div id="map-wrapper">
     <div id="map"></div>
     <div class="map-controls-right">
@@ -100,14 +325,16 @@
       <button type="button" class="map-btn blue" onclick="usarMinhaLocalizacao(true)">📍 Meu Local</button>
       <button type="button" class="map-btn green" onclick="voltarPadrao()">🎯 Brasília</button>
     </div>
-    <div class="map-overlay-tag" id="mapTag">🇧🇷 Monitoramento Ativo • Brasil</div>
+    <div class="map-overlay-tag" id="mapTag">🇧🇷 Monitoramento Ativo • Brasília, DF</div>
   </div>
+
   <div class="legend-bar">
     <div class="legend-item"><span class="dot" style="background:#22c55e;"></span> Seguro</div>
     <div class="legend-item"><span class="dot" style="background:#2563eb;"></span> Chovendo</div>
     <div class="legend-item"><span class="dot" style="background:#f59e0b;"></span> Vai Chover</div>
     <div class="legend-item"><span class="dot" style="background:#ef4444;"></span> Risco Real</div>
   </div>
+
   <div>
     <div class="risk-header" id="riskHeader" onclick="toggleRiscos()">
       <span id="riskHeaderTitle">✅ Monitoramento Geral</span>
@@ -115,6 +342,7 @@
     </div>
     <div class="risk-list" id="listaRiscos"></div>
   </div>
+
   <div>
     <div class="climate-btn" onclick="toggleClima()">
       <span>🌦️ Detalhes: Clima, Qualidade do Ar e Previsão</span>
@@ -122,28 +350,75 @@
     </div>
     <div class="climate-details" id="detalhesClima">Consultando satélites e estações meteorológicas...</div>
   </div>
+
   <div class="comments-section">
     <div class="comments-header">
       <h3>💬 Relatos da Região</h3>
       <span class="region-pill" id="chatRegiaoTag">📍 Brasília</span>
     </div>
-    <div class="comment-form">
+
+    <div id="areaAvisoLogin" class="login-notice" onclick="abrirModalConta()">
+      🔒 Faça login com Google para relatar ou votar na região
+    </div>
+
+    <div class="comment-form" id="formComentarioBox" style="display:none;">
       <input type="text" id="comentarioInput" maxlength="180" placeholder="Relate como está o tempo ou a rua aqui...">
       <button type="button" onclick="adicionarComentario()">Enviar</button>
     </div>
+    <div class="char-counter" id="countComentario" style="display:none; margin-bottom:8px;">0/180</div>
+
     <div id="listaComentarios"></div>
   </div>
-  <footer>Desenvolvido por HAMC SERVICE • Versão 4.3 (Brasil)</footer>
+
+  <footer>Desenvolvido por HAMC SERVICE • Versão 5.0 (Brasil)</footer>
 </div>
-<script>
-  const LAT_PADRAO = -15.7939;
+
+<script type="module">
+  import { initializeApp } from "https://gstatic.com";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, deleteUser } from "https://gstatic.com";
+
+  const FIREBASE_DB_URL = "https://firebaseio.com";
+  const firebaseConfig = {
+    apiKey: "COLE_SUA_API_KEY_AQUI",
+    authDomain: "https://firebaseapp.com",
+    databaseURL: FIREBASE_DB_URL,
+    projectId: "brasil-seguro"
+  };
+
+  let auth = null;
+  let googleProvider = null;
+  if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "COLE_SUA_API_KEY_AQUI") {
+    try {
+      const app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      googleProvider = new GoogleAuthProvider();
+    } catch (e) {
+      console.warn("Erro Firebase Auth:", e);
+    }
+  }
+    const LAT_PADRAO = -15.7939;
   const LNG_PADRAO = -47.8828;
+
+  let usuarioAtual = null;
+  let perfilUsuario = null;
+  let ultimoEnvioTs = 0;
+  let idRelatoReportando = null;
+  let textoRelatoReportando = "";
+
+  let prefGpsAuto = localStorage.getItem("bs_gps_auto") !== "false";
+  let prefAvisos = localStorage.getItem("bs_avisos") !== "false";
+  let estiloMapaEscuro = localStorage.getItem("bs_mapa_escuro") === "true";
 
   let localAtual = {
     nome: "Brasília, DF",
+    cidadeBase: "Brasília",
     regiaoChat: "Brasília",
+    bairroAtual: "",
     lat: LAT_PADRAO,
     lng: LNG_PADRAO,
+    chuvaMm: 0,
+    ventoKmh: 0,
+    aqi: 0,
     status: "verde",
     emoji: "🟢",
     tituloStatus: "Sem Chuva",
@@ -151,8 +426,272 @@
   };
 
   let map = null;
+  let camadaTileAtual = null;
   let circuloRadar = null;
   let marcadorCentro = null;
+  let timerZoomBairro = null;
+
+  function mostrarAvisoApp(msg, erro) {
+    if (!prefAvisos && !erro) return;
+    const t = document.getElementById('toastApp');
+    t.innerText = msg;
+    t.className = erro ? "toast-app show error" : "toast-app show";
+    clearTimeout(t._timer);
+    t._timer = setTimeout(function() { t.className = "toast-app"; }, 3000);
+  }
+
+  window.atualizarContador = function(idInput, idSpan, max) {
+    const el = document.getElementById(idInput);
+    const sp = document.getElementById(idSpan);
+    if (el && sp) sp.innerText = el.value.length + "/" + max;
+  };
+
+  window.abrirMenuLateral = function() {
+    document.getElementById('toggleGpsSwitch').className = prefGpsAuto ? "switch-toggle on" : "switch-toggle";
+    document.getElementById('toggleAvisosSwitch').className = prefAvisos ? "switch-toggle on" : "switch-toggle";
+    document.getElementById('textoCamadaMapa').innerText = estiloMapaEscuro ? "Modo Escuro (Noturno)" : "Modo Claro (Alta Velocidade)";
+    document.getElementById('drawerBackdrop').classList.add('open');
+    document.getElementById('sideDrawer').classList.add('open');
+  };
+
+  window.fecharMenuLateral = function() {
+    document.getElementById('drawerBackdrop').classList.remove('open');
+    document.getElementById('sideDrawer').classList.remove('open');
+  };
+
+  window.alternarPrefGps = function() {
+    prefGpsAuto = !prefGpsAuto;
+    localStorage.setItem("bs_gps_auto", prefGpsAuto ? "true" : "false");
+    document.getElementById('toggleGpsSwitch').className = prefGpsAuto ? "switch-toggle on" : "switch-toggle";
+    mostrarAvisoApp(prefGpsAuto ? "Localização automática ativada." : "Localização automática desativada.");
+  };
+
+  window.alternarAvisosTela = function() {
+    prefAvisos = !prefAvisos;
+    localStorage.setItem("bs_avisos", prefAvisos ? "true" : "false");
+    document.getElementById('toggleAvisosSwitch').className = prefAvisos ? "switch-toggle on" : "switch-toggle";
+  };
+
+  window.alternarCamadaMapa = function() {
+    estiloMapaEscuro = !estiloMapaEscuro;
+    localStorage.setItem("bs_mapa_escuro", estiloMapaEscuro ? "true" : "false");
+    document.getElementById('textoCamadaMapa').innerText = estiloMapaEscuro ? "Modo Escuro (Noturno)" : "Modo Claro (Alta Velocidade)";
+    aplicarEstiloTileMapa();
+  };
+
+  window.limparCacheApp = function() {
+    localStorage.removeItem("bs_gps_auto");
+    localStorage.removeItem("bs_avisos");
+    localStorage.removeItem("bs_mapa_escuro");
+    mostrarAvisoApp("Cache limpo! Recarregando...");
+    setTimeout(function() { location.reload(); }, 800);
+  };
+
+  window.abrirModal = function(id) { document.getElementById(id).classList.add('open'); };
+  window.fecharModal = function(id) { document.getElementById(id).classList.remove('open'); };
+  window.abrirModalPolitica = function() { abrirModal('modalPolitica'); };
+
+  window.abrirModalConta = function() {
+    if (!usuarioAtual) {
+      abrirModal('modalLogin');
+    } else if (!perfilUsuario || !perfilUsuario.nick) {
+      abrirModal('modalNickname');
+    } else {
+      document.getElementById('perfilEmailTexto').innerText = usuarioAtual.email || "";
+      document.getElementById('inputEditarNick').value = perfilUsuario.nick;
+      atualizarContador('inputEditarNick', 'countEditNick', 20);
+      renderizarAvatarElemento(document.getElementById('perfilAvatarPreview'), perfilUsuario.foto, perfilUsuario.nick);
+      abrirModal('modalPerfil');
+    }
+  };
+
+  function renderizarAvatarElemento(el, fotoUrl, nick) {
+    if (!el) return;
+    if (fotoUrl) {
+      el.innerHTML = "<img src='" + fotoUrl + "' alt='Avatar'>";
+    } else {
+      el.innerText = nick ? nick.charAt(0).toUpperCase() : "👤";
+    }
+  }
+
+  function atualizarUICabecalhoConta() {
+    const av = document.getElementById('headerAvatar');
+    const lbl = document.getElementById('headerLoginText');
+    const avisoBox = document.getElementById('areaAvisoLogin');
+    const formBox = document.getElementById('formComentarioBox');
+    const countBox = document.getElementById('countComentario');
+
+    if (usuarioAtual && perfilUsuario && perfilUsuario.nick) {
+      renderizarAvatarElemento(av, perfilUsuario.foto, perfilUsuario.nick);
+      lbl.innerText = perfilUsuario.nick;
+      avisoBox.style.display = "none";
+      formBox.style.display = "flex";
+      countBox.style.display = "block";
+    } else {
+      av.innerText = "👤";
+      lbl.innerText = "Login";
+      avisoBox.style.display = "block";
+      formBox.style.display = "none";
+      countBox.style.display = "none";
+    }
+  }
+
+  window.fazerLoginGoogle = async function() {
+    if (!auth || !googleProvider) {
+      mostrarAvisoApp("Configure a apiKey do Firebase no código para ativar o Login Google.", true);
+      return;
+    }
+    try {
+      await signInWithPopup(auth, googleProvider);
+      fecharModal('modalLogin');
+    } catch (e) {
+      mostrarAvisoApp("Não foi possível concluir o login com Google.", true);
+    }
+  };
+
+  window.alternarContaGoogle = async function() {
+    if (!auth) return;
+    fecharModal('modalPerfil');
+    await signOut(auth);
+    setTimeout(function() { fazerLoginGoogle(); }, 300);
+  };
+
+  window.deletarContaUsuario = async function() {
+    if (!usuarioAtual || !auth) return;
+    if (!confirm("Tem certeza que deseja deletar sua conta e perfil do Brasil Seguro?")) return;
+    try {
+      const token = await usuarioAtual.getIdToken();
+      await fetch(FIREBASE_DB_URL + "/usuarios/" + usuarioAtual.uid + ".json?auth=" + token, { method: "DELETE" });
+      await deleteUser(usuarioAtual);
+      perfilUsuario = null;
+      fecharModal('modalPerfil');
+      atualizarUICabecalhoConta();
+      mostrarAvisoApp("Conta excluída com sucesso.");
+    } catch (e) {
+      mostrarAvisoApp("Para excluir a conta, saia e entre novamente por segurança.", true);
+    }
+  };
+
+  function limparTextoNick(raw) {
+    return raw.replace(/[^a-zA-Z0-9À-ÿ _.-]/g, "").replace(/\s+/g, " ").trim().substring(0, 20);
+  }
+
+  window.salvarNicknameObrigatorio = async function() {
+    if (!usuarioAtual) return;
+    const nick = limparTextoNick(document.getElementById('inputNovoNick').value);
+    if (nick.length < 3) {
+      mostrarAvisoApp("O nickname precisa ter pelo menos 3 caracteres.", true);
+      return;
+    }
+    const dadosPerfil = {
+      nick: nick,
+      foto: usuarioAtual.photoURL || "",
+      criadoEm: Date.now()
+    };
+    try {
+      const token = await usuarioAtual.getIdToken();
+      await fetch(FIREBASE_DB_URL + "/usuarios/" + usuarioAtual.uid + ".json?auth=" + token, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(dadosPerfil)
+      });
+      perfilUsuario = dadosPerfil;
+      fecharModal('modalNickname');
+      atualizarUICabecalhoConta();
+      carregarComentarios();
+      mostrarAvisoApp("Bem-vindo(a), " + nick + "!");
+    } catch (e) {
+      mostrarAvisoApp("Erro ao salvar perfil.", true);
+    }
+  };
+
+  window.atualizarNicknamePerfil = async function() {
+    if (!usuarioAtual || !perfilUsuario) return;
+    const nick = limparTextoNick(document.getElementById('inputEditarNick').value);
+    if (nick.length < 3) {
+      mostrarAvisoApp("O nickname precisa ter pelo menos 3 caracteres.", true);
+      return;
+    }
+    perfilUsuario.nick = nick;
+    try {
+      const token = await usuarioAtual.getIdToken();
+      await fetch(FIREBASE_DB_URL + "/usuarios/" + usuarioAtual.uid + ".json?auth=" + token, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nick: nick })
+      });
+      atualizarUICabecalhoConta();
+      carregarComentarios();
+      mostrarAvisoApp("Nickname atualizado!");
+    } catch (e) {
+      mostrarAvisoApp("Erro ao atualizar nickname.", true);
+    }
+  };
+
+  window.processarFotoGaleria = function(event) {
+    const file = event.target.files[0];
+    if (!file || !usuarioAtual || !perfilUsuario) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = async function() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 110;
+        canvas.height = 110;
+        const ctx = canvas.getContext('2d');
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 110, 110);
+        const base64Foto = canvas.toDataURL('image/jpeg', 0.72);
+        perfilUsuario.foto = base64Foto;
+        try {
+          const token = await usuarioAtual.getIdToken();
+          await fetch(FIREBASE_DB_URL + "/usuarios/" + usuarioAtual.uid + ".json?auth=" + token, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ foto: base64Foto })
+          });
+          renderizarAvatarElemento(document.getElementById('perfilAvatarPreview'), base64Foto, perfilUsuario.nick);
+          atualizarUICabecalhoConta();
+          mostrarAvisoApp("Foto de perfil atualizada!");
+        } catch (err) {
+  mostrarAvisoApp("Erro ao salvar foto.", true);
+}
+};
+img.src = e.target.result;
+};
+reader.readAsDataURL(file);
+};
+  if (auth) {
+    onAuthStateChanged(auth, async function(user) {
+      usuarioAtual = user;
+      if (user) {
+        try {
+          const token = await user.getIdToken();
+          const resp = await fetch(FIREBASE_DB_URL + "/usuarios/" + user.uid + ".json?auth=" + token);
+          const dados = await resp.json();
+          if (dados && dados.nick) {
+            perfilUsuario = dados;
+            atualizarUICabecalhoConta();
+          } else {
+            perfilUsuario = null;
+            atualizarUICabecalhoConta();
+            document.getElementById('inputNovoNick').value = (user.displayName || "").replace(/[^a-zA-Z0-9À-ÿ _.-]/g, "").substring(0, 20);
+            atualizarContador('inputNovoNick', 'countNick', 20);
+            abrirModal('modalNickname');
+          }
+        } catch (e) {
+          perfilUsuario = null;
+          atualizarUICabecalhoConta();
+        }
+      } else {
+        perfilUsuario = null;
+        atualizarUICabecalhoConta();
+      }
+      carregarComentarios();
+    });
+  }
 
   function atualizarRelogio() {
     const agora = new Date();
@@ -178,6 +717,17 @@
     document.body.appendChild(script);
   })();
 
+  function aplicarEstiloTileMapa() {
+    if (!map || typeof L === 'undefined') return;
+    if (camadaTileAtual) map.removeLayer(camadaTileAtual);
+    const estilo = estiloMapaEscuro ? "dark_all" : "rastertiles/voyager";
+    const urlCarto = "https://" + "{s}about:sanitized" + estilo + "/{z}/{x}/{y}{r}.png";
+    camadaTileAtual = L.tileLayer(urlCarto, {
+      subdomains: "abcd",
+      maxZoom: 19
+    }).addTo(map);
+  }
+
   function iniciarMapaInterativo() {
     if (typeof L === 'undefined') return;
     const limitesBrasil = L.latLngBounds(
@@ -190,17 +740,113 @@
       minZoom: 4,
       maxBounds: limitesBrasil,
       maxBoundsViscosity: 1.0
-    }).setView([localAtual.lat, localAtual.lng], 13);
+    }).setView([localAtual.lat, localAtual.lng], 12);
 
-    const osm = "https://" + "{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
-    L.tileLayer(osm, { maxZoom: 19 }).addTo(map);
+    aplicarEstiloTileMapa();
 
     circuloRadar = L.circle([localAtual.lat, localAtual.lng], {
-      radius: 1500, color: '#16a34a', fillColor: '#22c55e', fillOpacity: 0.22, weight: 2
+      radius: 3500, color: '#16a34a', fillColor: '#22c55e', fillOpacity: 0.22, weight: 2
     }).addTo(map);
 
     marcadorCentro = L.marker([localAtual.lat, localAtual.lng]).addTo(map)
       .bindPopup("<b>🟢 " + localAtual.nome + "</b><br>Monitorado em tempo real.");
+
+    map.on('moveend zoomend', function() {
+      clearTimeout(timerZoomBairro);
+      timerZoomBairro = setTimeout(verificarZoomBairroLocal, 850);
+    });
+
+    map.on('click', async function(e) {
+      if (map.getZoom() <= 11) {
+        await selecionarCidadePorCoordenada(e.latlng.lat, e.latlng.lng);
+      }
+    });
+  }
+
+  function normalizarTextoSimples(t) {
+    return (t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  }
+
+  async function verificarZoomBairroLocal() {
+    if (!map || !circuloRadar || !marcadorCentro) return;
+    const zoom = map.getZoom();
+    const centro = map.getCenter();
+
+    if (zoom >= 14) {
+      try {
+        const urlPhotonRev = "https://" + "photon.komoot.io/reverse?lat=" + centro.lat + "&lon=" + centro.lng + "&limit=1";
+        const resp = await fetch(urlPhotonRev);
+        const dados = await resp.json();
+        if (!dados.features || dados.features.length === 0) return;
+
+        const props = dados.features[0].properties || {};
+        const cidadeDetectada = props.city || props.town || props.municipality || "";
+        const bairroDetectado = props.suburb || props.district || props.neighbourhood || props.quarter || "";
+
+        if (!cidadeDetectada || normalizarTextoSimples(cidadeDetectada) !== normalizarTextoSimples(localAtual.cidadeBase)) {
+          return;
+        }
+
+        const nomeAlvo = bairroDetectado ? (bairroDetectado + ", " + localAtual.cidadeBase) : localAtual.cidadeBase;
+        const mudouBairro = normalizarTextoSimples(nomeAlvo) !== normalizarTextoSimples(localAtual.nome);
+
+        localAtual.lat = centro.lat;
+        localAtual.lng = centro.lng;
+        localAtual.bairroAtual = bairroDetectado;
+        localAtual.nome = nomeAlvo;
+
+        circuloRadar.setLatLng([centro.lat, centro.lng]);
+        circuloRadar.setRadius(900);
+        marcadorCentro.setLatLng([centro.lat, centro.lng]);
+
+        if (mudouBairro) {
+          document.getElementById('labelClimaLocal').innerText = "Clima • " + (bairroDetectado || localAtual.cidadeBase);
+          document.getElementById('mapTag').innerText = "📍 Bairro: " + nomeAlvo;
+          await sincronizarClimaERiscos();
+        }
+      } catch (e) {}
+    } else {
+      circuloRadar.setRadius(3500);
+      if (localAtual.bairroAtual) {
+        localAtual.bairroAtual = "";
+        localAtual.nome = localAtual.cidadeBase;
+        document.getElementById('labelClimaLocal').innerText = "Clima • " + localAtual.cidadeBase;
+        document.getElementById('mapTag').innerText = "🇧🇷 Monitoramento Ativo • " + localAtual.cidadeBase;
+        await sincronizarClimaERiscos();
+      }
+    }
+  }
+
+  async function selecionarCidadePorCoordenada(lat, lon) {
+    try {
+      const urlRev = "https://" + "photon.komoot.io/reverse?lat=" + lat + "&lon=" + lon + "&limit=1";
+      const resp = await fetch(urlRev);
+      const dados = await resp.json();
+      if (!dados.features || dados.features.length === 0) return;
+      const props = dados.features[0].properties || {};
+      const cidade = props.city || props.town || props.municipality || props.name;
+      if (!cidade) return;
+
+      localAtual.cidadeBase = cidade;
+      localAtual.regiaoChat = cidade;
+      localAtual.bairroAtual = "";
+      localAtual.nome = cidade;
+      localAtual.lat = lat;
+      localAtual.lng = lon;
+
+      map.setView([lat, lon], 12);
+      circuloRadar.setLatLng([lat, lon]);
+      circuloRadar.setRadius(3500);
+      marcadorCentro.setLatLng([lat, lon]);
+
+      document.getElementById('labelClimaLocal').innerText = "Clima • " + cidade;
+      document.getElementById('chatRegiaoTag').innerText = "📍 " + cidade;
+      document.getElementById('mapTag').innerText = "🇧🇷 Monitoramento Ativo • " + cidade;
+
+      await sincronizarClimaERiscos();
+      carregarComentarios();
+      marcadorCentro.openPopup();
+    } catch (e) {}
   }
 
   function gerarChaveRegiao(texto) {
@@ -211,7 +857,7 @@
       .toLowerCase();
   }
 
-  function usarMinhaLocalizacao(manual) {
+  window.usarMinhaLocalizacao = function(manual) {
     if (!navigator.geolocation) {
       if (manual) mostrarAvisoApp("GPS não suportado neste aparelho.", true);
       return;
@@ -227,106 +873,133 @@
 
         let nomeLocal = "Sua Localização Atual";
         let cidade = "Minha Região";
+        let bairro = "";
 
         try {
-          const urlRev = "https://" + "nominatim.openstreetmap.org/reverse?format=json&addressdetails=1&lat=" + lat + "&lon=" + lon;
+          const urlRev = "https://" + "photon.komoot.io/reverse?lat=" + lat + "&lon=" + lon + "&limit=1";
           const resp = await fetch(urlRev);
           const dados = await resp.json();
-          const addr = dados.address || {};
-          cidade = addr.city || addr.town || addr.village || addr.municipality || "Minha Região";
-          const bairro = addr.suburb || addr.neighbourhood || addr.road || "";
+          const props = (dados.features && dados.features[0] && dados.features[0].properties) || {};
+          cidade = props.city || props.town || props.municipality || "Minha Região";
+          bairro = props.suburb || props.district || props.neighbourhood || "";
           nomeLocal = bairro ? (bairro + ", " + cidade) : cidade;
         } catch (e) {}
 
-        localAtual.nome = nomeLocal;
+        localAtual.cidadeBase = cidade;
         localAtual.regiaoChat = cidade;
+        localAtual.bairroAtual = bairro;
+        localAtual.nome = nomeLocal;
 
         if (map) {
-          map.setView([lat, lon], 14);
+          map.setView([lat, lon], bairro ? 14 : 12);
           circuloRadar.setLatLng([lat, lon]);
+          circuloRadar.setRadius(bairro ? 900 : 3500);
           marcadorCentro.setLatLng([lat, lon]);
         }
 
-        document.getElementById('labelClimaLocal').innerText = "Clima • " + cidade;
+        document.getElementById('labelClimaLocal').innerText = "Clima • " + (bairro || cidade);
         document.getElementById('chatRegiaoTag').innerText = "📍 " + cidade;
+        document.getElementById('mapTag').innerText = "📍 " + nomeLocal;
 
         await sincronizarClimaERiscos();
         carregarComentarios();
         if (marcadorCentro) marcadorCentro.openPopup();
-        mostrarAvisoApp("Localizado: " + cidade);
+        mostrarAvisoApp("Localizado: " + nomeLocal);
       },
       function() {
         if (manual) mostrarAvisoApp("Permissão de localização negada.", true);
       },
       { enableHighAccuracy: true, timeout: 8000 }
     );
-  }
+  };
 
-  async function buscarNoMapa() {
+  window.buscarNoMapa = async function() {
     const input = document.getElementById('searchInput');
-    const termo = input.value.trim();
+    const termo = input.value.trim().substring(0, 60);
     if (!termo) return;
-    input.blur();
 
+    if (/(https?:\/\/|www\.|<|>|\{|\}|\.com|\.br|\.net|\.org)/i.test(termo)) {
+      mostrarAvisoApp("Links ou símbolos inválidos na busca.", true);
+      input.value = "";
+      return;
+    }
+
+    input.blur();
     mostrarAvisoApp("Buscando local no Brasil...");
     try {
-      const apiNom = "https://" + "nominatim.openstreetmap.org/search?format=json&addressdetails=1&countrycodes=br&limit=1&q=" + encodeURIComponent(termo);
-      const resp = await fetch(apiNom);
-      const resultados = await resp.json();
-      if (resultados && resultados.length > 0 && map) {
-        const item = resultados[0];
-        const lat = parseFloat(item.lat);
-        const lon = parseFloat(item.lon);
-        const addr = item.address || {};
-        const cidade = addr.city || addr.town || addr.village || addr.municipality || item.display_name.split(',')[0];
-        const bairro = addr.suburb || addr.neighbourhood || "";
-
-        localAtual.nome = bairro ? (bairro + ", " + cidade) : cidade;
-        localAtual.regiaoChat = cidade;
-        localAtual.lat = lat;
-        localAtual.lng = lon;
-
-        map.setView([lat, lon], 13);
-        circuloRadar.setLatLng([lat, lon]);
-        marcadorCentro.setLatLng([lat, lon]);
-
-        document.getElementById('labelClimaLocal').innerText = "Clima • " + cidade;
-        document.getElementById('chatRegiaoTag').innerText = "📍 " + cidade;
-
-        await sincronizarClimaERiscos();
-        carregarComentarios();
-        marcadorCentro.openPopup();
-      } else {
-        mostrarAvisoApp("Local não encontrado no Brasil.", true);
-      }
-    } catch (e) {
-      mostrarAvisoApp("Erro ao buscar endereço.", true);
-    }
-  }
-
-  function voltarPadrao() {
+      const apiPhoton = "https://" + "photon.komoot.io/api/?q=" + encodeURIComponent(termo + ", Brasil") + "&limit=1";
+      const resp = await fetch(apiPhoton);
+      const dados = await resp.json();
+  if (dados.features && dados.features.length > 0 && map) {
+const feat = dados.features[0];
+const lon = feat.geometry.coordinates[0];
+const lat = feat.geometry.coordinates[1];
+const props = feat.properties || {};
+if (props.countrycode && props.countrycode.toUpperCase() !== "BR") {
+mostrarAvisoApp("Busque apenas locais dentro do Brasil.", true);
+return;
+}
+const cidade = props.city || props.town || props.municipality || props.name || termo;
+const bairro = props.suburb || props.district || props.neighbourhood || "";
+localAtual.cidadeBase = cidade;
+localAtual.regiaoChat = cidade;
+localAtual.bairroAtual = bairro;
+localAtual.nome = bairro ? (bairro + ", " + cidade) : cidade;
+localAtual.lat = lat;
+localAtual.lng = lon;
+map.setView([lat, lon], bairro ? 14 : 12);
+circuloRadar.setLatLng([lat, lon]);
+circuloRadar.setRadius(bairro ? 900 : 3500);
+marcadorCentro.setLatLng([lat, lon]);
+document.getElementById('labelClimaLocal').innerText = "Clima • " + (bairro || cidade);
+document.getElementById('chatRegiaoTag').innerText = "📍 " + cidade;
+document.getElementById('mapTag').innerText = "📍 " + localAtual.nome;
+await sincronizarClimaERiscos();
+carregarComentarios();
+marcadorCentro.openPopup();
+} else {
+mostrarAvisoApp("Local não encontrado no Brasil.", true);
+}
+} catch (e) {
+mostrarAvisoApp("Erro ao buscar endereço.", true);
+}
+};
+  window.voltarPadrao = function() {
     localAtual.nome = "Brasília, DF";
+    localAtual.cidadeBase = "Brasília";
     localAtual.regiaoChat = "Brasília";
+    localAtual.bairroAtual = "";
     localAtual.lat = LAT_PADRAO;
     localAtual.lng = LNG_PADRAO;
     if (map) {
-      map.setView([LAT_PADRAO, LNG_PADRAO], 13);
+      map.setView([LAT_PADRAO, LNG_PADRAO], 12);
       circuloRadar.setLatLng([LAT_PADRAO, LNG_PADRAO]);
+      circuloRadar.setRadius(3500);
       marcadorCentro.setLatLng([LAT_PADRAO, LNG_PADRAO]);
     }
     document.getElementById('labelClimaLocal').innerText = "Clima • Brasília";
     document.getElementById('chatRegiaoTag').innerText = "📍 Brasília";
+    document.getElementById('mapTag').innerText = "🇧🇷 Monitoramento Ativo • Brasília, DF";
     sincronizarClimaERiscos();
     carregarComentarios();
-  }
+  };
 
-  function alternarMapaGrande() {
+  window.alternarMapaGrande = function() {
     const wrapper = document.getElementById('map-wrapper');
     const btn = document.getElementById('btnExpandir');
     wrapper.classList.toggle('expanded');
     btn.innerText = wrapper.classList.contains('expanded') ? "✖ Reduzir Mapa" : "⛶ Expandir Mapa";
     setTimeout(function() { if (map) map.invalidateSize(); }, 320);
-  }
+  };
+
+  window.toggleClima = function() {
+    document.getElementById('detalhesClima').classList.toggle('open');
+  };
+
+  window.toggleRiscos = function() {
+    const lista = document.getElementById('listaRiscos');
+    lista.style.display = lista.style.display === "none" ? "flex" : "none";
+  };
 
   function atualizarVisualMapa() {
     if (!circuloRadar || !marcadorCentro) return;
@@ -341,8 +1014,8 @@
 
   async function sincronizarClimaERiscos() {
     try {
-      const apiClima = "https://" + "api.open-meteo.com/v1/forecast?latitude=" + localAtual.lat + "&longitude=" + localAtual.lng + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,wind_speed_10m&hourly=precipitation_probability&timezone=America%2FSao_Paulo&forecast_days=1";
-      const apiAr = "https://" + "air-quality-api.open-meteo.com/v1/air-quality?latitude=" + localAtual.lat + "&longitude=" + localAtual.lng + "&current=us_aqi";
+      const apiClima = "https://" + "https://open-meteo.com" + localAtual.lat + "&longitude=" + localAtual.lng + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,wind_speed_10m&hourly=precipitation_probability&timezone=America%2FSao_Paulo&forecast_days=1";
+      const apiAr = "https://" + "https://open-meteo.com" + localAtual.lat + "&longitude=" + localAtual.lng + "&current=us_aqi";
 
       const [respClima, respAr] = await Promise.all([fetch(apiClima), fetch(apiAr)]);
       const dadosClima = await respClima.json();
@@ -355,6 +1028,10 @@
       const vento = Math.round(atual.wind_speed_10m);
       const chuvaMm = atual.precipitation || 0;
       const qualidadeAr = dadosAr.current ? (dadosAr.current.us_aqi || 0) : 0;
+
+      localAtual.chuvaMm = chuvaMm;
+      localAtual.ventoKmh = vento;
+      localAtual.aqi = qualidadeAr;
 
       const horaAtual = new Date().getHours();
       let chanceProxima = 0;
@@ -456,39 +1133,43 @@
     badge.innerText = alertasAtivos;
   }
 
-  function toggleRiscos() {
-    const lista = document.getElementById('listaRiscos');
-    lista.style.display = (lista.style.display === 'none') ? 'flex' : 'none';
-  }
-
-  function toggleClima() {
-    document.getElementById('detalhesClima').classList.toggle('open');
-  }
-
-  function mostrarAvisoApp(texto, isErro) {
-    const tag = document.getElementById('mapTag');
-    if (!tag) return;
-    tag.innerText = (isErro ? "⚠️ " : "🔎 ") + texto;
-    tag.style.background = isErro ? "rgba(185, 28, 28, 0.94)" : "rgba(17, 24, 39, 0.88)";
-    setTimeout(function() {
-      tag.innerText = "🇧🇷 Monitoramento Ativo • " + localAtual.regiaoChat;
-      tag.style.background = "rgba(17, 24, 39, 0.88)";
-    }, 3500);
-  }
-  const FIREBASE_DB_URL = "https://brasil-seguro-default-rtdb.firebaseio.com";
-  let ultimoEnvioTs = 0;
-
-  function obterTokenUsuario() {
-    let tk = localStorage.getItem("bs_user_token");
-    if (!tk) {
-      tk = "usr_" + Math.random().toString(36).substring(2, 12) + Date.now().toString(36);
-      localStorage.setItem("bs_user_token", tk);
-    }
-    return tk;
-  }
-
   function obterCaminhoRegiao() {
     return FIREBASE_DB_URL + "/relatos/" + gerarChaveRegiao(localAtual.regiaoChat) + ".json";
+  }
+
+  function analisarCoerenciaRadar(texto) {
+    const t = normalizarTextoSimples(texto);
+    const citaChuva = /(chovendo|chuva forte|temporal|alagado|alagamento|enxurrada|toro)/.test(t);
+    const citaSeco = /(seco|sol|sem chuva|limpo|ceu azul)/.test(t);
+
+    if (citaChuva && localAtual.chuvaMm === 0 && localAtual.status === "verde") {
+      return { tipo: "warn", msg: "⚠️ Radar local marca 0 mm de chuva agora" };
+    }
+    if (citaSeco && localAtual.chuvaMm >= 2) {
+      return { tipo: "warn", msg: "⚠️ Satélite detecta chuva (" + localAtual.chuvaMm + " mm/h)" };
+    }
+    if (citaChuva && localAtual.chuvaMm > 0) {
+      return { tipo: "ok", msg: "🛰️ Confirmado pelo radar (" + localAtual.chuvaMm + " mm/h)" };
+    }
+    return null;
+  }
+
+  function verificarRelatoExpiradoOuFalso(item) {
+    const agora = Date.now();
+    const votosV = item.votosV ? Object.keys(item.votosV).length : 0;
+    const votosF = item.votosF ? Object.keys(item.votosF).length : 0;
+
+    if (votosF >= 3 && (votosF - votosV) >= 3) return true;
+
+    const criadoEm = item.ts || agora;
+    const base1Hora = criadoEm + (60 * 60 * 1000);
+    if (votosV === 0) {
+      return agora > base1Hora;
+    } else {
+      const ultimoVotoV = item.ultimoVotoV || criadoEm;
+      const limiteEstendido = Math.max(base1Hora, ultimoVotoV + (30 * 60 * 1000));
+      return agora > limiteEstendido;
+    }
   }
 
   async function carregarComentarios() {
@@ -502,45 +1183,123 @@
       lista.innerHTML = "";
 
       if (!dados) {
+        lista.innerHTML = "<div style='font-size:12px; color:#6b7280; text-align:center; padding:10px 0;'>Nenhum relato ativo em " + localAtual.regiaoChat + ". Seja o primeiro!</div>";
+        return;
+      }
+
+      const uidLogado = usuarioAtual ? usuarioAtual.uid : null;
+      const itensValidos = [];
+
+      for (const id of Object.keys(dados)) {
+        const item = dados[id];
+        if (!item || !item.texto) continue;
+        item.id = id;
+
+        if (verificarRelatoExpiradoOuFalso(item)) {
+          if (usuarioAtual) {
+            usuarioAtual.getIdToken().then(function(tk) {
+              fetch(FIREBASE_DB_URL + "/relatos/" + gerarChaveRegiao(localAtual.regiaoChat) + "/" + id + ".json?auth=" + tk, { method: "DELETE" });
+            });
+          }
+          continue;
+        }
+        itensValidos.push(item);
+      }
+
+      itensValidos.reverse();
+
+      if (itensValidos.length === 0) {
         lista.innerHTML = "<div style='font-size:12px; color:#6b7280; text-align:center; padding:10px 0;'>Nenhum relato recente em " + localAtual.regiaoChat + ". Seja o primeiro!</div>";
         return;
       }
 
-      const meuToken = obterTokenUsuario();
-      const itens = Object.keys(dados).map(function(id) {
-        const item = dados[id];
-        item.id = id;
-        return item;
-      }).reverse();
+      itensValidos.forEach(function(item) {
+        const votosVObj = item.votosV || {};
+        const votosFObj = item.votosF || {};
+        const qtdV = Object.keys(votosVObj).length;
+        const qtdF = Object.keys(votosFObj).length;
 
-      itens.forEach(function(item) {
-        if (!item || !item.texto) return;
         const div = document.createElement('div');
         div.className = "comment-item";
 
-        const info = document.createElement('div');
-        info.style.flex = "1";
+        const topRow = document.createElement('div');
+        topRow.className = "comment-top-row";
 
-        const meta = document.createElement('div');
-        meta.className = "comment-meta";
-        meta.innerText = "📍 " + (item.local || localAtual.regiaoChat) + " • " + (item.hora || "");
+        const authorBox = document.createElement('div');
+        authorBox.className = "comment-author-box";
 
-        const txt = document.createElement('div');
-        txt.className = "comment-text";
-        txt.innerText = item.texto;
+        const av = document.createElement('div');
+        av.className = "comment-avatar";
+        if (item.fotoAutor) {
+          av.innerHTML = "<img src='" + item.fotoAutor + "' alt='Foto'>";
+        } else {
+          av.innerText = (item.nickAutor || "U").charAt(0).toUpperCase();
+        }
 
-        info.appendChild(meta);
-        info.appendChild(txt);
-        div.appendChild(info);
+        const nickMeta = document.createElement('div');
+        const nickEl = document.createElement('div');
+        nickEl.className = "comment-nick";
+        nickEl.innerText = item.nickAutor || "Morador";
 
-        if (item.autor === meuToken) {
+        const metaEl = document.createElement('div');
+        metaEl.className = "comment-meta";
+        metaEl.innerText = "📍 " + (item.local || localAtual.regiaoChat) + " • " + (item.hora || "");
+
+        nickMeta.appendChild(nickEl);
+        nickMeta.appendChild(metaEl);
+        authorBox.appendChild(av);
+        authorBox.appendChild(nickMeta);
+        topRow.appendChild(authorBox);
+
+        if (uidLogado && item.uidAutor === uidLogado) {
           const btnDel = document.createElement('button');
           btnDel.type = "button";
           btnDel.className = "delete-own-btn";
           btnDel.innerText = "Apagar";
           btnDel.onclick = function() { apagarComentario(item.id); };
-          div.appendChild(btnDel);
+          topRow.appendChild(btnDel);
         }
+
+        const txt = document.createElement('div');
+        txt.className = "comment-text";
+        txt.innerText = item.texto;
+
+        div.appendChild(topRow);
+        div.appendChild(txt);
+
+        const seloRadar = analisarCoerenciaRadar(item.texto);
+        if (seloRadar) {
+          const tag = document.createElement('span');
+          tag.className = "radar-check-tag " + seloRadar.tipo;
+          tag.innerText = seloRadar.msg;
+          div.appendChild(tag);
+        }
+
+        const actions = document.createElement('div');
+        actions.className = "comment-actions";
+
+        const btnV = document.createElement('button');
+        btnV.type = "button";
+        btnV.className = "vote-btn" + (uidLogado && votosVObj[uidLogado] ? " active-true" : "");
+        btnV.innerText = "✔️ Verdadeiro (" + qtdV + ")";
+        btnV.onclick = function() { votarRelato(item.id, "V", item); };
+
+        const btnF = document.createElement('button');
+        btnF.type = "button";
+        btnF.className = "vote-btn" + (uidLogado && votosFObj[uidLogado] ? " active-false" : "");
+        btnF.innerText = "❌ Falso (" + qtdF + ")";
+        btnF.onclick = function() { votarRelato(item.id, "F", item); };
+
+        const btnRep = document.createElement('button');
+        btnRep.type = "button";
+        btnRep.className = "report-btn";
+        btnRep.innerText = "🚩 Reportar";
+        btnRep.onclick = function() { abrirModalReportar(item.id, item.texto); };
+
+        actions.appendChild(btnV);
+        actions.appendChild(btnF);
+        actions.appendChild(btnRep);
+        div.appendChild(actions);
 
         lista.appendChild(div);
       });
@@ -549,17 +1308,131 @@
     }
   }
 
-    async function adicionarComentario() {
+  async function votarRelato(id, tipo, itemAtual) {
+    if (!usuarioAtual || !perfilUsuario) {
+      abrirModal('modalLogin');
+      return;
+    }
+    const uid = usuarioAtual.uid;
+    const regKey = gerarChaveRegiao(localAtual.regiaoChat);
+    const votosV = Object.assign({}, itemAtual.votosV || {});
+    const votosF = Object.assign({}, itemAtual.votosF || {});
+
+    if (tipo === "V") {
+      if (votosV[uid]) delete votosV[uid];
+      else { votosV[uid] = true; delete votosF[uid]; }
+    } else {
+      if (votosF[uid]) delete votosF[uid];
+      else { votosF[uid] = true; delete votosV[uid]; }
+    }
+
+    const patchBody = {
+      votosV: votosV,
+      votosF: votosF
+    };
+    if (tipo === "V" && votosV[uid]) {
+      patchBody.ultimoVotoV = Date.now();
+    }
+
+    try {
+      const token = await usuarioAtual.getIdToken();
+      await fetch(FIREBASE_DB_URL + "/relatos/" + regKey + "/" + id + ".json?auth=" + token, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(patchBody)
+      });
+      await carregarComentarios();
+    } catch (e) {
+      mostrarAvisoApp("Erro ao registrar voto.", true);
+    }
+  }
+
+  function abrirModalReportar(id, texto) {
+    if (!usuarioAtual || !perfilUsuario) {
+      abrirModal('modalLogin');
+      return;
+    }
+    idRelatoReportando = id;
+    textoRelatoReportando = texto;
+    document.getElementById('inputMotivoReport').value = "";
+    atualizarContador('inputMotivoReport', 'countReport', 120);
+    abrirModal('modalReportar');
+  }
+
+  function analisarDenunciaIA(textoRelato, motivo) {
+    const combinado = normalizarTextoSimples(textoRelato + " " + motivo);
+    const graves = /(merda|porra|caralho|puta|fdp|vsf|tnc|buceta|arrombado|viado|corno|babaca|http|www\.|\.com|\.br|cpf|telefone|whatsapp|fake|mentira|zoeira|troll)/;
+    if (graves.test(combinado)) return true;
+    if (/(.)\1{5,}/.test(textoRelato)) return true;
+    return false;
+  }
+    window.enviarDenunciaRelato = async function() {
+    if (!usuarioAtual || !idRelatoReportando) return;
+    const motivo = document.getElementById('inputMotivoReport').value.trim().substring(0, 120);
+    if (motivo.length < 4) {
+      mostrarAvisoApp("Descreva o motivo com pelo menos 4 caracteres.", true);
+      return;
+    }
+
+    const regKey = gerarChaveRegiao(localAtual.regiaoChat);
+    try {
+      const token = await usuarioAtual.getIdToken();
+      await fetch(FIREBASE_DB_URL + "/denuncias/" + regKey + "/" + idRelatoReportando + ".json?auth=" + token, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          uidDenunciante: usuarioAtual.uid,
+          nickDenunciante: perfilUsuario.nick,
+          textoRelato: textoRelatoReportando,
+          motivo: motivo,
+          ts: Date.now()
+        })
+      });
+
+      const respRel = await fetch(FIREBASE_DB_URL + "/relatos/" + regKey + "/" + idRelatoReportando + ".json");
+      const relDados = await respRel.json();
+      if (relDados) {
+        const repObj = Object.assign({}, relDados.reportes || {});
+        repObj[usuarioAtual.uid] = true;
+        const totalReps = Object.keys(repObj).length;
+        const autoExcluir = totalReps >= 3 || analisarDenunciaIA(textoRelatoReportando, motivo);
+
+        if (autoExcluir) {
+          await fetch(FIREBASE_DB_URL + "/relatos/" + regKey + "/" + idRelatoReportando + ".json?auth=" + token, { method: "DELETE" });
+          mostrarAvisoApp("Relato removido após análise automática.");
+        } else {
+          await fetch(FIREBASE_DB_URL + "/relatos/" + regKey + "/" + idRelatoReportando + ".json?auth=" + token, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ reportes: repObj })
+          });
+          mostrarAvisoApp("Denúncia enviada para análise.");
+        }
+      }
+
+      fecharModal('modalReportar');
+      await carregarComentarios();
+    } catch (e) {
+      mostrarAvisoApp("Erro ao enviar denúncia.", true);
+    }
+  };
+
+  window.adicionarComentario = async function() {
+    if (!usuarioAtual || !perfilUsuario) {
+      abrirModal('modalLogin');
+      return;
+    }
+
     const input = document.getElementById('comentarioInput');
-    const texto = input.value.trim();
+    const texto = input.value.trim().substring(0, 180);
     if (!texto) return;
 
-    if (/(https?:\/\/|www\.|\.com|\.br|\.net)/i.test(texto)) {
+    if (/(https?:\/\/|www\.|\.com|\.br|\.net|\.org)/i.test(texto)) {
       mostrarAvisoApp("Links não são permitidos nos relatos.", true);
       return;
     }
 
-    const textoLimpo = texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const textoLimpo = normalizarTextoSimples(texto);
     const palavrasBloqueadas = ["merda", "porra", "caralho", "puta", "fdp", "vsf", "tnc", "buceta", "arrombado", "desgraca", "viado", "corno", "babaca"];
     const temOfensa = palavrasBloqueadas.some(function(p) {
       return new RegExp("\\b" + p + "\\b", "i").test(textoLimpo);
@@ -580,40 +1453,47 @@
     const novoRelato = {
       local: localAtual.nome,
       hora: hora,
-      texto: texto.substring(0, 180),
-      autor: obterTokenUsuario(),
+      texto: texto,
+      uidAutor: usuarioAtual.uid,
+      nickAutor: perfilUsuario.nick,
+      fotoAutor: perfilUsuario.foto || "",
       ts: agoraTs
     };
 
     try {
       input.disabled = true;
-      await fetch(obterCaminhoRegiao(), {
+      const token = await usuarioAtual.getIdToken();
+      await fetch(obterCaminhoRegiao() + "?auth=" + token, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(novoRelato)
       });
       ultimoEnvioTs = agoraTs;
       input.value = "";
+      atualizarContador('comentarioInput', 'countComentario', 180);
       await carregarComentarios();
     } catch (e) {
       mostrarAvisoApp("Erro ao enviar relato.", true);
     } finally {
       input.disabled = false;
-    
     }
-  
-    }
-
+  };
 
   async function apagarComentario(id) {
+    if (!usuarioAtual) return;
     try {
-      const urlItem = FIREBASE_DB_URL + "/relatos/" + gerarChaveRegiao(localAtual.regiaoChat) + "/" + id + ".json";
+      const token = await usuarioAtual.getIdToken();
+      const urlItem = FIREBASE_DB_URL + "/relatos/" + gerarChaveRegiao(localAtual.regiaoChat) + "/" + id + ".json?auth=" + token;
       await fetch(urlItem, { method: "DELETE" });
       await carregarComentarios();
     } catch (e) {
       mostrarAvisoApp("Erro ao apagar relato.", true);
     }
   }
+
+  document.getElementById('comentarioInput').addEventListener('input', function() {
+    atualizarContador('comentarioInput', 'countComentario', 180);
+  });
 
   document.getElementById('comentarioInput').addEventListener('keydown', function(e) {
     if (e.key === 'Enter') {
@@ -622,10 +1502,10 @@
     }
   });
 
-  setTimeout(function() { usarMinhaLocalizacao(false); }, 1000);
+  setTimeout(function() {
+    if (prefGpsAuto) usarMinhaLocalizacao(false);
+  }, 1000);
   carregarComentarios();
 </script>
 </body>
 </html>
-
-  
