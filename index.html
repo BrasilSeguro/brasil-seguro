@@ -711,19 +711,20 @@
       img.src = e.target.result;
     };
     reader.readAsDataURL(file);
-      }
+  }
     (function carregarLeaflet() {
-    const base = "https://" + "https://unpkg.com";
     const css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = base + 'leaflet.css';
+    css.href = 'https://jsdelivr.net';
     document.head.appendChild(css);
 
     const script = document.createElement('script');
-    script.src = base + 'leaflet.js';
+    script.src = 'https://jsdelivr.net';
     script.onload = function() {
-      iniciarMapaInterativo();
-      atualizarVisualMapa();
+      setTimeout(function() {
+        iniciarMapaInterativo();
+        atualizarVisualMapa();
+      }, 150);
     };
     document.body.appendChild(script);
   })();
@@ -732,8 +733,8 @@
     if (!map || typeof L === 'undefined') return;
     if (camadaTileAtual) map.removeLayer(camadaTileAtual);
     const urlTile = estiloMapaEscuro
-      ? "https://" + "{s}about:sanitized{z}/{x}/{y}.png"
-      : "https://" + "https://arcgisonline.com{z}/{y}/{x}";
+      ? 'https://{s}about:sanitized{z}/{x}/{y}.png'
+      : 'https://arcgisonline.com{z}/{y}/{x}';
     camadaTileAtual = L.tileLayer(urlTile, { maxZoom: 19 }).addTo(map);
   }
 
@@ -756,6 +757,8 @@
 
     marcadorCentro = L.marker([localAtual.lat, localAtual.lng]).addTo(map)
       .bindPopup("<b>🟢 " + localAtual.nome + "</b><br>Monitorado em tempo real.");
+
+    setTimeout(function() { if (map) map.invalidateSize(); }, 300);
 
     map.on('moveend zoomend', function() {
       clearTimeout(timerZoomBairro);
@@ -780,8 +783,7 @@
 
     if (zoom >= 14) {
       try {
-        const urlPhotonRev = "https://" + "photon.komoot.io/reverse?lat=" + centro.lat + "&lon=" + centro.lng + "&limit=1";
-        const resp = await fetch(urlPhotonRev);
+        const resp = await fetch("https://komoot.io" + centro.lat + "&lon=" + centro.lng + "&limit=1");
         const dados = await resp.json();
         if (!dados.features || dados.features.length === 0) return;
 
@@ -823,8 +825,7 @@
 
   async function selecionarCidadePorCoordenada(lat, lon) {
     try {
-      const urlRev = "https://" + "photon.komoot.io/reverse?lat=" + lat + "&lon=" + lon + "&limit=1";
-      const resp = await fetch(urlRev);
+      const resp = await fetch("https://komoot.io" + lat + "&lon=" + lon + "&limit=1");
       const dados = await resp.json();
       if (!dados.features || dados.features.length === 0) return;
       const props = dados.features[0].properties || {};
@@ -876,8 +877,7 @@
         let bairro = "";
 
         try {
-          const urlRev = "https://" + "photon.komoot.io/reverse?lat=" + lat + "&lon=" + lon + "&limit=1";
-          const resp = await fetch(urlRev);
+          const resp = await fetch("https://komoot.io" + lat + "&lon=" + lon + "&limit=1");
           const dados = await resp.json();
           const props = (dados.features && dados.features[0] && dados.features[0].properties) || {};
           cidade = props.city || props.town || props.municipality || "Minha Região";
@@ -927,8 +927,7 @@
     input.blur();
     mostrarAvisoApp("Buscando local no Brasil...");
     try {
-      const apiPhoton = "https://" + "photon.komoot.io/api/?q=" + encodeURIComponent(termo + ", Brasil") + "&limit=1";
-      const resp = await fetch(apiPhoton);
+      const resp = await fetch("https://komoot.io" + encodeURIComponent(termo + ", Brasil") + "&limit=1");
       const dados = await resp.json();
       if (dados.features && dados.features.length > 0 && map) {
         const feat = dados.features[0];
@@ -1020,16 +1019,14 @@ mostrarAvisoApp("Erro ao buscar endereço.", true);
 
   async function sincronizarClimaERiscos() {
     try {
-      const latFmt = Number(localAtual.lat).toFixed(4);
-      const lngFmt = Number(localAtual.lng).toFixed(4);
-      const apiClima = "https://" + "https://open-meteo.com" + latFmt + "&longitude=" + lngFmt + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,wind_speed_10m&hourly=precipitation_probability&timezone=America%2FSao_Paulo&forecast_days=1";
+      const apiClima = "https://open-meteo.com" + localAtual.lat + "&longitude=" + localAtual.lng + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,wind_speed_10m&hourly=precipitation_probability&timezone=America%2FSao_Paulo&forecast_days=1";
       const respClima = await fetch(apiClima);
       if (!respClima.ok) throw new Error("Falha clima");
       const dadosClima = await respClima.json();
 
       let qualidadeAr = 0;
       try {
-        const apiAr = "https://" + "https://open-meteo.com" + latFmt + "&longitude=" + lngFmt + "&current=us_aqi";
+        const apiAr = "https://open-meteo.com" + localAtual.lat + "&longitude=" + localAtual.lng + "&current=us_aqi";
         const respAr = await fetch(apiAr);
         const dadosAr = await respAr.json();
         qualidadeAr = dadosAr.current ? (dadosAr.current.us_aqi || 0) : 0;
@@ -1318,7 +1315,7 @@ mostrarAvisoApp("Erro ao buscar endereço.", true);
     } catch (e) {
       lista.innerHTML = "<div style='font-size:12px; color:#dc2626; text-align:center; padding:10px 0;'>Não foi possível conectar ao chat agora.</div>";
     }
-    }
+      }
     async function votarRelato(id, tipo, itemAtual) {
     if (!usuarioAtual || !perfilUsuario) {
       abrirModal('modalLogin');
