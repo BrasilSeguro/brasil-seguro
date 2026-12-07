@@ -150,50 +150,28 @@
     </div>
     <div class="drawer-list">
       <div class="drawer-item" onclick="alternarPrefGps()">
-        <div>
-          📍 Localização Automática
-          <small>Detectar bairro/cidade ao abrir o app</small>
-        </div>
+        <div>📍 Localização Automática<small>Detectar bairro/cidade ao abrir o app</small></div>
         <div class="switch-toggle on" id="toggleGpsSwitch"></div>
       </div>
-
       <div class="drawer-item" onclick="alternarCamadaMapa()">
-        <div>
-          🗺️ Estilo do Mapa
-          <small id="textoCamadaMapa">Modo Claro (Alta Velocidade)</small>
-        </div>
+        <div>🗺️ Estilo do Mapa<small id="textoCamadaMapa">Modo Claro (Alta Velocidade)</small></div>
         <span>🔄</span>
       </div>
-
       <div class="drawer-item" onclick="alternarAvisosTela()">
-        <div>
-          🔔 Notificações na Tela
-          <small>Avisos rápidos de radar e relatos</small>
-        </div>
+        <div>🔔 Notificações na Tela<small>Avisos rápidos de radar e relatos</small></div>
         <div class="switch-toggle on" id="toggleAvisosSwitch"></div>
       </div>
-
       <div class="drawer-item" onclick="limparCacheApp()">
-        <div>
-          🧹 Limpar Dados Temporários
-          <small>Corrige travamentos de mapa ou busca</small>
-        </div>
+        <div>🧹 Limpar Dados Temporários<small>Corrige travamentos de mapa ou busca</small></div>
         <span>⚡</span>
       </div>
-
       <div class="drawer-item" onclick="fecharMenuLateral(); abrirModalPolitica();">
-        <div>
-          📜 Política de Privacidade
-          <small>Uso de GPS, relatos e proteção de dados</small>
-        </div>
+        <div>📜 Política de Privacidade<small>Uso de GPS, relatos e proteção de dados</small></div>
         <span>›</span>
       </div>
     </div>
   </div>
-  <div class="drawer-footer">
-    <strong>Brasil Seguro • Versão 5.0</strong><br>
-    Desenvolvido por HAMC SERVICE
-  </div>
+  <div class="drawer-footer"><strong>Brasil Seguro • Versão 5.0</strong><br>Desenvolvido por HAMC SERVICE</div>
 </aside>
 
 <div class="modal-overlay" id="modalLogin">
@@ -202,26 +180,16 @@
       <h3>🔐 Entrar no Brasil Seguro</h3>
       <button type="button" class="modal-x" onclick="fecharModal('modalLogin')">✕</button>
     </div>
-    <p style="font-size:13px; color:#4b5563; line-height:1.45;">
-      Faça login para publicar relatos da sua região, votar na veracidade dos alertas e ajudar a comunidade.
-    </p>
-    <button type="button" class="btn-google" onclick="fazerLoginGoogle()">
-      <span>🔵</span> Continuar com Google
-    </button>
-    <button type="button" class="btn-secondary" onclick="fecharModal('modalLogin'); abrirModalPolitica();">
-      📜 Ler Política de Privacidade do Usuário
-    </button>
+    <p style="font-size:13px; color:#4b5563; line-height:1.45;">Faça login para publicar relatos da sua região, votar na veracidade dos alertas e ajudar a comunidade.</p>
+    <button type="button" class="btn-google" onclick="fazerLoginGoogle()"><span>🔵</span> Continuar com Google</button>
+    <button type="button" class="btn-secondary" onclick="fecharModal('modalLogin'); abrirModalPolitica();">📜 Ler Política de Privacidade do Usuário</button>
   </div>
 </div>
 
 <div class="modal-overlay" id="modalNickname">
   <div class="modal-card">
-    <div class="modal-header">
-      <h3>✏️ Escolha seu Nickname</h3>
-    </div>
-    <p style="font-size:13px; color:#4b5563;">
-      Para manter o chat organizado, crie um apelido curto (máximo 20 caracteres).
-    </p>
+    <div class="modal-header"><h3>✏️ Escolha seu Nickname</h3></div>
+    <p style="font-size:13px; color:#4b5563;">Para manter o chat organizado, crie um apelido curto (máximo 20 caracteres).</p>
     <input type="text" id="inputNovoNick" class="modal-input" maxlength="20" placeholder="Ex: Joao_Manaus" oninput="atualizarContador('inputNovoNick','countNick',20)">
     <div class="char-counter" id="countNick">0/20</div>
     <button type="button" class="btn-primary" onclick="salvarNicknameObrigatorio()">Salvar e Continuar</button>
@@ -237,9 +205,7 @@
     <div style="text-align:center; font-size:12px; color:#6b7280; margin-bottom:10px;" id="perfilEmailTexto"></div>
 
     <input type="file" id="inputFotoGaleria" accept="image/*" style="display:none;" onchange="processarFotoGaleria(event)">
-    <button type="button" class="btn-secondary" onclick="document.getElementById('inputFotoGaleria').click()">
-      🖼️ Alterar Foto de Perfil (Galeria)
-    </button>
+    <button type="button" class="btn-secondary" onclick="document.getElementById('inputFotoGaleria').click()">🖼️ Alterar Foto de Perfil (Galeria)</button>
 
     <div style="margin-top:10px;">
       <label style="font-size:12px; font-weight:700; color:#374151;">Nickname (máx. 20 caracteres):</label>
@@ -248,15 +214,9 @@
       <button type="button" class="btn-primary" onclick="atualizarNicknamePerfil()">Atualizar Nickname</button>
     </div>
 
-    <button type="button" class="btn-secondary" onclick="fecharModal('modalPerfil'); abrirModalPolitica();">
-      📜 Política de Privacidade do Usuário
-    </button>
-    <button type="button" class="btn-secondary" onclick="alternarContaGoogle()">
-      🔄 Alternar Conta
-    </button>
-    <button type="button" class="btn-danger" onclick="deletarContaUsuario()">
-      🗑️ Deletar Conta
-    </button>
+    <button type="button" class="btn-secondary" onclick="fecharModal('modalPerfil'); abrirModalPolitica();">📜 Política de Privacidade do Usuário</button>
+    <button type="button" class="btn-secondary" onclick="alternarContaGoogle()">🔄 Alternar Conta</button>
+    <button type="button" class="btn-danger" onclick="deletarContaUsuario()">🗑️ Deletar Conta</button>
   </div>
 </div>
 
@@ -266,9 +226,7 @@
       <h3>🚩 Reportar Relato</h3>
       <button type="button" class="modal-x" onclick="fecharModal('modalReportar')">✕</button>
     </div>
-    <p style="font-size:13px; color:#4b5563;">
-      Descreva o problema encontrado neste comentário (ex: informação falsa, ofensa, spam):
-    </p>
+    <p style="font-size:13px; color:#4b5563;">Descreva o problema encontrado neste comentário (ex: informação falsa, ofensa, spam):</p>
     <textarea id="inputMotivoReport" class="modal-input" rows="3" maxlength="120" placeholder="Escreva o motivo aqui..." oninput="atualizarContador('inputMotivoReport','countReport',120)"></textarea>
     <div class="char-counter" id="countReport">0/120</div>
     <button type="button" class="btn-danger" onclick="enviarDenunciaRelato()">Enviar Denúncia</button>
@@ -356,27 +314,18 @@
       <h3>💬 Relatos da Região</h3>
       <span class="region-pill" id="chatRegiaoTag">📍 Brasília</span>
     </div>
-
-    <div id="areaAvisoLogin" class="login-notice" onclick="abrirModalConta()">
-      🔒 Faça login com Google para relatar ou votar na região
-    </div>
-
+    <div id="areaAvisoLogin" class="login-notice" onclick="abrirModalConta()">🔒 Faça login com Google para relatar ou votar na região</div>
     <div class="comment-form" id="formComentarioBox" style="display:none;">
       <input type="text" id="comentarioInput" maxlength="180" placeholder="Relate como está o tempo ou a rua aqui...">
       <button type="button" onclick="adicionarComentario()">Enviar</button>
     </div>
     <div class="char-counter" id="countComentario" style="display:none; margin-bottom:8px;">0/180</div>
-
     <div id="listaComentarios"></div>
   </div>
 
   <footer>Desenvolvido por HAMC SERVICE • Versão 5.0 (Brasil)</footer>
 </div>
-
-<script type="module">
-  import { initializeApp } from "https://gstatic.com";
-  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, deleteUser } from "https://gstatic.com";
-
+<script>
   const FIREBASE_DB_URL = "https://firebaseio.com";
   const firebaseConfig = {
     apiKey: "COLE_SUA_API_KEY_AQUI",
@@ -387,16 +336,8 @@
 
   let auth = null;
   let googleProvider = null;
-  if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "COLE_SUA_API_KEY_AQUI") {
-    try {
-      const app = initializeApp(firebaseConfig);
-      auth = getAuth(app);
-      googleProvider = new GoogleAuthProvider();
-    } catch (e) {
-      console.warn("Erro Firebase Auth:", e);
-    }
-  }
-    const LAT_PADRAO = -15.7939;
+
+  const LAT_PADRAO = -15.7939;
   const LNG_PADRAO = -47.8828;
 
   let usuarioAtual = null;
@@ -431,67 +372,78 @@
   let marcadorCentro = null;
   let timerZoomBairro = null;
 
+  function atualizarRelogio() {
+    const agora = new Date();
+    const r = document.getElementById('relogio');
+    const d = document.getElementById('dataAtual');
+    if (r) r.innerText = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    if (d) d.innerText = agora.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+  setInterval(atualizarRelogio, 1000);
+  atualizarRelogio();
+
   function mostrarAvisoApp(msg, erro) {
     if (!prefAvisos && !erro) return;
     const t = document.getElementById('toastApp');
+    if (!t) return;
     t.innerText = msg;
     t.className = erro ? "toast-app show error" : "toast-app show";
     clearTimeout(t._timer);
     t._timer = setTimeout(function() { t.className = "toast-app"; }, 3000);
   }
 
-  window.atualizarContador = function(idInput, idSpan, max) {
+  function atualizarContador(idInput, idSpan, max) {
     const el = document.getElementById(idInput);
     const sp = document.getElementById(idSpan);
     if (el && sp) sp.innerText = el.value.length + "/" + max;
-  };
+  }
 
-  window.abrirMenuLateral = function() {
+  function abrirMenuLateral() {
     document.getElementById('toggleGpsSwitch').className = prefGpsAuto ? "switch-toggle on" : "switch-toggle";
     document.getElementById('toggleAvisosSwitch').className = prefAvisos ? "switch-toggle on" : "switch-toggle";
     document.getElementById('textoCamadaMapa').innerText = estiloMapaEscuro ? "Modo Escuro (Noturno)" : "Modo Claro (Alta Velocidade)";
     document.getElementById('drawerBackdrop').classList.add('open');
     document.getElementById('sideDrawer').classList.add('open');
-  };
+  }
 
-  window.fecharMenuLateral = function() {
+  function fecharMenuLateral() {
     document.getElementById('drawerBackdrop').classList.remove('open');
     document.getElementById('sideDrawer').classList.remove('open');
-  };
+  }
 
-  window.alternarPrefGps = function() {
+  function alternarPrefGps() {
     prefGpsAuto = !prefGpsAuto;
     localStorage.setItem("bs_gps_auto", prefGpsAuto ? "true" : "false");
     document.getElementById('toggleGpsSwitch').className = prefGpsAuto ? "switch-toggle on" : "switch-toggle";
     mostrarAvisoApp(prefGpsAuto ? "Localização automática ativada." : "Localização automática desativada.");
-  };
+  }
 
-  window.alternarAvisosTela = function() {
+  function alternarAvisosTela() {
     prefAvisos = !prefAvisos;
     localStorage.setItem("bs_avisos", prefAvisos ? "true" : "false");
     document.getElementById('toggleAvisosSwitch').className = prefAvisos ? "switch-toggle on" : "switch-toggle";
-  };
+  }
 
-  window.alternarCamadaMapa = function() {
+  function alternarCamadaMapa() {
     estiloMapaEscuro = !estiloMapaEscuro;
     localStorage.setItem("bs_mapa_escuro", estiloMapaEscuro ? "true" : "false");
     document.getElementById('textoCamadaMapa').innerText = estiloMapaEscuro ? "Modo Escuro (Noturno)" : "Modo Claro (Alta Velocidade)";
     aplicarEstiloTileMapa();
-  };
+  }
 
-  window.limparCacheApp = function() {
+  function limparCacheApp() {
     localStorage.removeItem("bs_gps_auto");
     localStorage.removeItem("bs_avisos");
     localStorage.removeItem("bs_mapa_escuro");
     mostrarAvisoApp("Cache limpo! Recarregando...");
     setTimeout(function() { location.reload(); }, 800);
-  };
+  }
 
-  window.abrirModal = function(id) { document.getElementById(id).classList.add('open'); };
-  window.fecharModal = function(id) { document.getElementById(id).classList.remove('open'); };
-  window.abrirModalPolitica = function() { abrirModal('modalPolitica'); };
+  function abrirModal(id) { document.getElementById(id).classList.add('open'); }
+  function fecharModal(id) { document.getElementById(id).classList.remove('open'); }
+  function abrirModalPolitica() { abrirModal('modalPolitica'); }
 
-  window.abrirModalConta = function() {
+  function abrirModalConta() {
     if (!usuarioAtual) {
       abrirModal('modalLogin');
     } else if (!perfilUsuario || !perfilUsuario.nick) {
@@ -503,7 +455,7 @@
       renderizarAvatarElemento(document.getElementById('perfilAvatarPreview'), perfilUsuario.foto, perfilUsuario.nick);
       abrirModal('modalPerfil');
     }
-  };
+  }
 
   function renderizarAvatarElemento(el, fotoUrl, nick) {
     if (!el) return;
@@ -535,136 +487,30 @@
       countBox.style.display = "none";
     }
   }
-
-  window.fazerLoginGoogle = async function() {
-    if (!auth || !googleProvider) {
-      mostrarAvisoApp("Configure a apiKey do Firebase no código para ativar o Login Google.", true);
-      return;
-    }
-    try {
-      await signInWithPopup(auth, googleProvider);
-      fecharModal('modalLogin');
-    } catch (e) {
-      mostrarAvisoApp("Não foi possível concluir o login com Google.", true);
-    }
-  };
-
-  window.alternarContaGoogle = async function() {
-    if (!auth) return;
-    fecharModal('modalPerfil');
-    await signOut(auth);
-    setTimeout(function() { fazerLoginGoogle(); }, 300);
-  };
-
-  window.deletarContaUsuario = async function() {
-    if (!usuarioAtual || !auth) return;
-    if (!confirm("Tem certeza que deseja deletar sua conta e perfil do Brasil Seguro?")) return;
-    try {
-      const token = await usuarioAtual.getIdToken();
-      await fetch(FIREBASE_DB_URL + "/usuarios/" + usuarioAtual.uid + ".json?auth=" + token, { method: "DELETE" });
-      await deleteUser(usuarioAtual);
-      perfilUsuario = null;
-      fecharModal('modalPerfil');
-      atualizarUICabecalhoConta();
-      mostrarAvisoApp("Conta excluída com sucesso.");
-    } catch (e) {
-      mostrarAvisoApp("Para excluir a conta, saia e entre novamente por segurança.", true);
-    }
-  };
-
-  function limparTextoNick(raw) {
-    return raw.replace(/[^a-zA-Z0-9À-ÿ _.-]/g, "").replace(/\s+/g, " ").trim().substring(0, 20);
-  }
-
-  window.salvarNicknameObrigatorio = async function() {
-    if (!usuarioAtual) return;
-    const nick = limparTextoNick(document.getElementById('inputNovoNick').value);
-    if (nick.length < 3) {
-      mostrarAvisoApp("O nickname precisa ter pelo menos 3 caracteres.", true);
-      return;
-    }
-    const dadosPerfil = {
-      nick: nick,
-      foto: usuarioAtual.photoURL || "",
-      criadoEm: Date.now()
-    };
-    try {
-      const token = await usuarioAtual.getIdToken();
-      await fetch(FIREBASE_DB_URL + "/usuarios/" + usuarioAtual.uid + ".json?auth=" + token, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(dadosPerfil)
-      });
-      perfilUsuario = dadosPerfil;
-      fecharModal('modalNickname');
-      atualizarUICabecalhoConta();
-      carregarComentarios();
-      mostrarAvisoApp("Bem-vindo(a), " + nick + "!");
-    } catch (e) {
-      mostrarAvisoApp("Erro ao salvar perfil.", true);
-    }
-  };
-
-  window.atualizarNicknamePerfil = async function() {
-    if (!usuarioAtual || !perfilUsuario) return;
-    const nick = limparTextoNick(document.getElementById('inputEditarNick').value);
-    if (nick.length < 3) {
-      mostrarAvisoApp("O nickname precisa ter pelo menos 3 caracteres.", true);
-      return;
-    }
-    perfilUsuario.nick = nick;
-    try {
-      const token = await usuarioAtual.getIdToken();
-      await fetch(FIREBASE_DB_URL + "/usuarios/" + usuarioAtual.uid + ".json?auth=" + token, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nick: nick })
-      });
-      atualizarUICabecalhoConta();
-      carregarComentarios();
-      mostrarAvisoApp("Nickname atualizado!");
-    } catch (e) {
-      mostrarAvisoApp("Erro ao atualizar nickname.", true);
-    }
-  };
-
-  window.processarFotoGaleria = function(event) {
-    const file = event.target.files[0];
-    if (!file || !usuarioAtual || !perfilUsuario) return;
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      const img = new Image();
-      img.onload = async function() {
-        const canvas = document.createElement('canvas');
-        canvas.width = 110;
-        canvas.height = 110;
-        const ctx = canvas.getContext('2d');
-        const minSide = Math.min(img.width, img.height);
-        const sx = (img.width - minSide) / 2;
-        const sy = (img.height - minSide) / 2;
-        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 110, 110);
-        const base64Foto = canvas.toDataURL('image/jpeg', 0.72);
-        perfilUsuario.foto = base64Foto;
+    (function carregarFirebaseAuth() {
+    if (!firebaseConfig.apiKey || firebaseConfig.apiKey === "COLE_SUA_API_KEY_AQUI") return;
+    const baseFb = "https://" + "https://gstatic.com";
+    const s1 = document.createElement('script');
+    s1.src = baseFb + "firebase-app-compat.js";
+    s1.onload = function() {
+      const s2 = document.createElement('script');
+      s2.src = baseFb + "firebase-auth-compat.js";
+      s2.onload = function() {
         try {
-          const token = await usuarioAtual.getIdToken();
-          await fetch(FIREBASE_DB_URL + "/usuarios/" + usuarioAtual.uid + ".json?auth=" + token, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ foto: base64Foto })
-          });
-          renderizarAvatarElemento(document.getElementById('perfilAvatarPreview'), base64Foto, perfilUsuario.nick);
-          atualizarUICabecalhoConta();
-          mostrarAvisoApp("Foto de perfil atualizada!");
-        } catch (err) {
-  mostrarAvisoApp("Erro ao salvar foto.", true);
-}
-};
-img.src = e.target.result;
-};
-reader.readAsDataURL(file);
-};
-  if (auth) {
-    onAuthStateChanged(auth, async function(user) {
+          firebase.initializeApp(firebaseConfig);
+          auth = firebase.auth();
+          googleProvider = new firebase.auth.GoogleAuthProvider();
+          iniciarObservadorAuth();
+        } catch (e) {}
+      };
+      document.body.appendChild(s2);
+    };
+    document.body.appendChild(s1);
+  })();
+
+  function iniciarObservadorAuth() {
+    if (!auth) return;
+    auth.onAuthStateChanged(async function(user) {
       usuarioAtual = user;
       if (user) {
         try {
@@ -693,15 +539,128 @@ reader.readAsDataURL(file);
     });
   }
 
-  function atualizarRelogio() {
-    const agora = new Date();
-    document.getElementById('relogio').innerText = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-    document.getElementById('dataAtual').innerText = agora.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+  async function fazerLoginGoogle() {
+    if (!auth || !googleProvider) {
+      mostrarAvisoApp("Cole sua apiKey do Firebase no código para ativar o Login Google.", true);
+      return;
+    }
+    try {
+      await auth.signInWithPopup(googleProvider);
+      fecharModal('modalLogin');
+    } catch (e) {
+      mostrarAvisoApp("Não foi possível concluir o login com Google.", true);
+    }
   }
-  setInterval(atualizarRelogio, 1000);
-  atualizarRelogio();
 
-  (function carregarLeaflet() {
+  async function alternarContaGoogle() {
+    if (!auth) return;
+    fecharModal('modalPerfil');
+    await auth.signOut();
+    setTimeout(function() { fazerLoginGoogle(); }, 300);
+  }
+
+  async function deletarContaUsuario() {
+    if (!usuarioAtual || !auth) return;
+    if (!confirm("Tem certeza que deseja deletar sua conta e perfil do Brasil Seguro?")) return;
+    try {
+      const token = await usuarioAtual.getIdToken();
+      await fetch(FIREBASE_DB_URL + "/usuarios/" + usuarioAtual.uid + ".json?auth=" + token, { method: "DELETE" });
+      await usuarioAtual.delete();
+      perfilUsuario = null;
+      fecharModal('modalPerfil');
+      atualizarUICabecalhoConta();
+      mostrarAvisoApp("Conta excluída com sucesso.");
+    } catch (e) {
+      mostrarAvisoApp("Para excluir a conta, saia e entre novamente por segurança.", true);
+    }
+  }
+
+  function limparTextoNick(raw) {
+    return raw.replace(/[^a-zA-Z0-9À-ÿ _.-]/g, "").replace(/\s+/g, " ").trim().substring(0, 20);
+  }
+
+  async function salvarNicknameObrigatorio() {
+    if (!usuarioAtual) return;
+    const nick = limparTextoNick(document.getElementById('inputNovoNick').value);
+    if (nick.length < 3) {
+      mostrarAvisoApp("O nickname precisa ter pelo menos 3 caracteres.", true);
+      return;
+    }
+    const dadosPerfil = { nick: nick, foto: usuarioAtual.photoURL || "", criadoEm: Date.now() };
+    try {
+      const token = await usuarioAtual.getIdToken();
+      await fetch(FIREBASE_DB_URL + "/usuarios/" + usuarioAtual.uid + ".json?auth=" + token, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(dadosPerfil)
+      });
+      perfilUsuario = dadosPerfil;
+      fecharModal('modalNickname');
+      atualizarUICabecalhoConta();
+      carregarComentarios();
+      mostrarAvisoApp("Bem-vindo(a), " + nick + "!");
+    } catch (e) {
+      mostrarAvisoApp("Erro ao salvar perfil.", true);
+    }
+  }
+
+  async function atualizarNicknamePerfil() {
+    if (!usuarioAtual || !perfilUsuario) return;
+    const nick = limparTextoNick(document.getElementById('inputEditarNick').value);
+    if (nick.length < 3) {
+      mostrarAvisoApp("O nickname precisa ter pelo menos 3 caracteres.", true);
+      return;
+    }
+    perfilUsuario.nick = nick;
+    try {
+      const token = await usuarioAtual.getIdToken();
+      await fetch(FIREBASE_DB_URL + "/usuarios/" + usuarioAtual.uid + ".json?auth=" + token, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nick: nick })
+      });
+      atualizarUICabecalhoConta();
+      carregarComentarios();
+      mostrarAvisoApp("Nickname atualizado!");
+    } catch (e) {
+      mostrarAvisoApp("Erro ao atualizar nickname.", true);
+    }
+  }
+
+  function processarFotoGaleria(event) {
+    const file = event.target.files[0];
+    if (!file || !usuarioAtual || !perfilUsuario) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = async function() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 110;
+        canvas.height = 110;
+        const ctx = canvas.getContext('2d');
+        const minSide = Math.min(img.width, img.height);
+        ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, 110, 110);
+        const base64Foto = canvas.toDataURL('image/jpeg', 0.72);
+        perfilUsuario.foto = base64Foto;
+        try {
+          const token = await usuarioAtual.getIdToken();
+          await fetch(FIREBASE_DB_URL + "/usuarios/" + usuarioAtual.uid + ".json?auth=" + token, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ foto: base64Foto })
+          });
+          renderizarAvatarElemento(document.getElementById('perfilAvatarPreview'), base64Foto, perfilUsuario.nick);
+          atualizarUICabecalhoConta();
+          mostrarAvisoApp("Foto de perfil atualizada!");
+        } catch (err) {
+          mostrarAvisoApp("Erro ao salvar foto.", true);
+        }
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+    (function carregarLeaflet() {
     const base = "https://" + "cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/";
     const css = document.createElement('link');
     css.rel = 'stylesheet';
@@ -722,18 +681,12 @@ reader.readAsDataURL(file);
     if (camadaTileAtual) map.removeLayer(camadaTileAtual);
     const estilo = estiloMapaEscuro ? "dark_all" : "rastertiles/voyager";
     const urlCarto = "https://" + "{s}about:sanitized" + estilo + "/{z}/{x}/{y}{r}.png";
-    camadaTileAtual = L.tileLayer(urlCarto, {
-      subdomains: "abcd",
-      maxZoom: 19
-    }).addTo(map);
+    camadaTileAtual = L.tileLayer(urlCarto, { subdomains: "abcd", maxZoom: 19 }).addTo(map);
   }
 
   function iniciarMapaInterativo() {
     if (typeof L === 'undefined') return;
-    const limitesBrasil = L.latLngBounds(
-      L.latLng(-34.5, -74.8),
-      L.latLng(6.0, -33.5)
-    );
+    const limitesBrasil = L.latLngBounds(L.latLng(-34.5, -74.8), L.latLng(6.0, -33.5));
 
     map = L.map('map', {
       zoomControl: true,
@@ -850,14 +803,10 @@ reader.readAsDataURL(file);
   }
 
   function gerarChaveRegiao(texto) {
-    return texto
-      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^a-zA-Z0-9]/g, "_")
-      .replace(/_+/g, "_")
-      .toLowerCase();
+    return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]/g, "_").replace(/_+/g, "_").toLowerCase();
   }
 
-  window.usarMinhaLocalizacao = function(manual) {
+  function usarMinhaLocalizacao(manual) {
     if (!navigator.geolocation) {
       if (manual) mostrarAvisoApp("GPS não suportado neste aparelho.", true);
       return;
@@ -911,9 +860,8 @@ reader.readAsDataURL(file);
       },
       { enableHighAccuracy: true, timeout: 8000 }
     );
-  };
-
-  window.buscarNoMapa = async function() {
+  }
+    async function buscarNoMapa() {
     const input = document.getElementById('searchInput');
     const termo = input.value.trim().substring(0, 60);
     if (!termo) return;
@@ -930,41 +878,48 @@ reader.readAsDataURL(file);
       const apiPhoton = "https://" + "photon.komoot.io/api/?q=" + encodeURIComponent(termo + ", Brasil") + "&limit=1";
       const resp = await fetch(apiPhoton);
       const dados = await resp.json();
-  if (dados.features && dados.features.length > 0 && map) {
-const feat = dados.features[0];
-const lon = feat.geometry.coordinates[0];
-const lat = feat.geometry.coordinates[1];
-const props = feat.properties || {};
-if (props.countrycode && props.countrycode.toUpperCase() !== "BR") {
-mostrarAvisoApp("Busque apenas locais dentro do Brasil.", true);
-return;
-}
-const cidade = props.city || props.town || props.municipality || props.name || termo;
-const bairro = props.suburb || props.district || props.neighbourhood || "";
-localAtual.cidadeBase = cidade;
-localAtual.regiaoChat = cidade;
-localAtual.bairroAtual = bairro;
-localAtual.nome = bairro ? (bairro + ", " + cidade) : cidade;
-localAtual.lat = lat;
-localAtual.lng = lon;
-map.setView([lat, lon], bairro ? 14 : 12);
-circuloRadar.setLatLng([lat, lon]);
-circuloRadar.setRadius(bairro ? 900 : 3500);
-marcadorCentro.setLatLng([lat, lon]);
-document.getElementById('labelClimaLocal').innerText = "Clima • " + (bairro || cidade);
-document.getElementById('chatRegiaoTag').innerText = "📍 " + cidade;
-document.getElementById('mapTag').innerText = "📍 " + localAtual.nome;
-await sincronizarClimaERiscos();
-carregarComentarios();
-marcadorCentro.openPopup();
-} else {
-mostrarAvisoApp("Local não encontrado no Brasil.", true);
-}
-} catch (e) {
-mostrarAvisoApp("Erro ao buscar endereço.", true);
-}
-};
-  window.voltarPadrao = function() {
+      if (dados.features && dados.features.length > 0 && map) {
+        const feat = dados.features[0];
+        const lon = feat.geometry.coordinates[0];
+        const lat = feat.geometry.coordinates[1];
+        const props = feat.properties || {};
+
+        if (props.countrycode && props.countrycode.toUpperCase() !== "BR") {
+          mostrarAvisoApp("Busque apenas locais dentro do Brasil.", true);
+          return;
+        }
+
+        const cidade = props.city || props.town || props.municipality || props.name || termo;
+        const bairro = props.suburb || props.district || props.neighbourhood || "";
+
+        localAtual.cidadeBase = cidade;
+        localAtual.regiaoChat = cidade;
+        localAtual.bairroAtual = bairro;
+        localAtual.nome = bairro ? (bairro + ", " + cidade) : cidade;
+        localAtual.lat = lat;
+        localAtual.lng = lon;
+
+        map.setView([lat, lon], bairro ? 14 : 12);
+        circuloRadar.setLatLng([lat, lon]);
+        circuloRadar.setRadius(bairro ? 900 : 3500);
+        marcadorCentro.setLatLng([lat, lon]);
+
+        document.getElementById('labelClimaLocal').innerText = "Clima • " + (bairro || cidade);
+        document.getElementById('chatRegiaoTag').innerText = "📍 " + cidade;
+        document.getElementById('mapTag').innerText = "📍 " + localAtual.nome;
+
+        await sincronizarClimaERiscos();
+        carregarComentarios();
+        marcadorCentro.openPopup();
+      } else {
+        mostrarAvisoApp("Local não encontrado no Brasil.", true);
+      }
+    } catch (e) {
+      mostrarAvisoApp("Erro ao buscar endereço.", true);
+    }
+  }
+
+  function voltarPadrao() {
     localAtual.nome = "Brasília, DF";
     localAtual.cidadeBase = "Brasília";
     localAtual.regiaoChat = "Brasília";
@@ -982,24 +937,24 @@ mostrarAvisoApp("Erro ao buscar endereço.", true);
     document.getElementById('mapTag').innerText = "🇧🇷 Monitoramento Ativo • Brasília, DF";
     sincronizarClimaERiscos();
     carregarComentarios();
-  };
+  }
 
-  window.alternarMapaGrande = function() {
+  function alternarMapaGrande() {
     const wrapper = document.getElementById('map-wrapper');
     const btn = document.getElementById('btnExpandir');
     wrapper.classList.toggle('expanded');
     btn.innerText = wrapper.classList.contains('expanded') ? "✖ Reduzir Mapa" : "⛶ Expandir Mapa";
     setTimeout(function() { if (map) map.invalidateSize(); }, 320);
-  };
+  }
 
-  window.toggleClima = function() {
+  function toggleClima() {
     document.getElementById('detalhesClima').classList.toggle('open');
-  };
+  }
 
-  window.toggleRiscos = function() {
+  function toggleRiscos() {
     const lista = document.getElementById('listaRiscos');
     lista.style.display = lista.style.display === "none" ? "flex" : "none";
-  };
+  }
 
   function atualizarVisualMapa() {
     if (!circuloRadar || !marcadorCentro) return;
@@ -1096,8 +1051,7 @@ mostrarAvisoApp("Erro ao buscar endereço.", true);
     atualizarVisualMapa();
     renderizarLista();
   }
-
-  function renderizarLista() {
+    function renderizarLista() {
     const lista = document.getElementById('listaRiscos');
     lista.innerHTML = "";
     const alertasAtivos = localAtual.status !== "verde" ? 1 : 0;
@@ -1307,8 +1261,7 @@ mostrarAvisoApp("Erro ao buscar endereço.", true);
       lista.innerHTML = "<div style='font-size:12px; color:#dc2626; text-align:center; padding:10px 0;'>Não foi possível conectar ao chat agora.</div>";
     }
   }
-
-  async function votarRelato(id, tipo, itemAtual) {
+    async function votarRelato(id, tipo, itemAtual) {
     if (!usuarioAtual || !perfilUsuario) {
       abrirModal('modalLogin');
       return;
@@ -1326,10 +1279,7 @@ mostrarAvisoApp("Erro ao buscar endereço.", true);
       else { votosF[uid] = true; delete votosV[uid]; }
     }
 
-    const patchBody = {
-      votosV: votosV,
-      votosF: votosF
-    };
+    const patchBody = { votosV: votosV, votosF: votosF };
     if (tipo === "V" && votosV[uid]) {
       patchBody.ultimoVotoV = Date.now();
     }
@@ -1366,7 +1316,8 @@ mostrarAvisoApp("Erro ao buscar endereço.", true);
     if (/(.)\1{5,}/.test(textoRelato)) return true;
     return false;
   }
-    window.enviarDenunciaRelato = async function() {
+
+  async function enviarDenunciaRelato() {
     if (!usuarioAtual || !idRelatoReportando) return;
     const motivo = document.getElementById('inputMotivoReport').value.trim().substring(0, 120);
     if (motivo.length < 4) {
@@ -1415,9 +1366,9 @@ mostrarAvisoApp("Erro ao buscar endereço.", true);
     } catch (e) {
       mostrarAvisoApp("Erro ao enviar denúncia.", true);
     }
-  };
+  }
 
-  window.adicionarComentario = async function() {
+  async function adicionarComentario() {
     if (!usuarioAtual || !perfilUsuario) {
       abrirModal('modalLogin');
       return;
@@ -1477,7 +1428,7 @@ mostrarAvisoApp("Erro ao buscar endereço.", true);
     } finally {
       input.disabled = false;
     }
-  };
+  }
 
   async function apagarComentario(id) {
     if (!usuarioAtual) return;
