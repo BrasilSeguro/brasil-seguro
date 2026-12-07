@@ -35,8 +35,7 @@
     .switch-toggle.on { background: #16a34a; }
     .switch-toggle.on::after { left: 20px; }
     .drawer-footer { padding: 12px 14px; border-top: 1px solid #e5e7eb; font-size: 11px; color: #6b7280; text-align: center; background: #f9fafb; }
-
-    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 16px; }
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 16px; }
     .modal-overlay.open { display: flex; }
     .modal-card { background: white; width: 100%; max-width: 390px; border-radius: 16px; padding: 18px; box-shadow: 0 10px 28px rgba(0,0,0,0.28); max-height: 88vh; overflow-y: auto; }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
@@ -50,7 +49,8 @@
     .btn-danger { width: 100%; background: #fee2e2; color: #dc2626; border: none; padding: 10px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; margin-top: 8px; }
     .profile-avatar-big { width: 74px; height: 74px; border-radius: 50%; background: #e5e7eb; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; color: #14532d; overflow: hidden; border: 3px solid #14532d; }
     .profile-avatar-big img { width: 100%; height: 100%; object-fit: cover; }
-        .container { max-width: 500px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+
+    .container { max-width: 500px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
     .search-box { background: white; border-radius: 12px; padding: 8px 12px; display: flex; align-items: center; gap: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
     .search-box input { border: none; outline: none; width: 100%; font-size: 15px; }
     .search-btn { background: #14532d; color: white; border: none; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
@@ -85,8 +85,7 @@
     .risk-item.vermelho { border-left-color: #ef4444; }
     .risk-title { font-weight: 700; font-size: 14px; display: flex; justify-content: space-between; gap: 6px; }
     .risk-desc { font-size: 12px; color: #4b5563; margin-top: 3px; }
-
-    .legend-bar { display: flex; justify-content: space-around; background: white; padding: 8px; border-radius: 10px; font-size: 11px; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+        .legend-bar { display: flex; justify-content: space-around; background: white; padding: 8px; border-radius: 10px; font-size: 11px; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
     .legend-item { display: flex; align-items: center; gap: 4px; }
     .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 
@@ -712,7 +711,7 @@
       img.src = e.target.result;
     };
     reader.readAsDataURL(file);
-        }
+  }
     function aplicarEstiloTileMapa() {
     if (!map || typeof L === 'undefined') return;
     if (camadaTileAtual) map.removeLayer(camadaTileAtual);
@@ -1006,29 +1005,18 @@
 
   async function sincronizarClimaERiscos() {
     try {
-      const apiClima = "https://open-meteo.com" + localAtual.lat + "&longitude=" + localAtual.lng + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,wind_speed_10m&hourly=precipitation_probability&timezone=auto&forecast_days=1";
+      const apiClima = "https://open-meteo.com" + localAtual.lat + "&longitude=" + localAtual.lng + "&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m&hourly=precipitation_probability&timezone=auto&forecast_days=1";
       const respClima = await fetch(apiClima);
-      if (!respClima.ok) throw new Error("HTTP " + respClima.status);
       const dadosClima = await respClima.json();
-
-      let qualidadeAr = 0;
-      try {
-        const apiAr = "https://open-meteo.com" + localAtual.lat + "&longitude=" + localAtual.lng + "&current=us_aqi";
-        const respAr = await fetch(apiAr);
-        const dadosAr = await respAr.json();
-        qualidadeAr = dadosAr.current ? (dadosAr.current.us_aqi || 0) : 0;
-      } catch (eAr) {}
 
       const atual = dadosClima.current;
       const temp = Math.round(atual.temperature_2m);
-      const sensacao = Math.round(atual.apparent_temperature);
       const umidade = atual.relative_humidity_2m;
       const vento = Math.round(atual.wind_speed_10m);
       const chuvaMm = atual.precipitation || 0;
 
       localAtual.chuvaMm = chuvaMm;
       localAtual.ventoKmh = vento;
-      localAtual.aqi = qualidadeAr;
 
       const horaAtual = new Date().getHours();
       let chanceProxima = 0;
@@ -1045,16 +1033,11 @@
 
       document.getElementById('tempAtual').innerText = temp + "°C";
 
-      if (chuvaMm >= 5.0 || vento >= 45 || qualidadeAr >= 150) {
+      if (chuvaMm >= 5.0 || vento >= 45) {
         localAtual.status = "vermelho";
         localAtual.emoji = "🔴";
-        if (qualidadeAr >= 150) {
-          localAtual.tituloStatus = "Ar Crítico / Fumaça";
-          localAtual.desc = "Qualidade do ar perigosa (Índice " + qualidadeAr + "). Evite exposição ao ar livre!";
-        } else {
-          localAtual.tituloStatus = "Risco de Alagamento / Temporal";
-          localAtual.desc = "Chuva intensa (" + chuvaMm + " mm/h) ou ventos fortes (" + vento + " km/h). Risco de alagamento!";
-        }
+        localAtual.tituloStatus = "Risco de Alagamento / Temporal";
+        localAtual.desc = "Chuva intensa (" + chuvaMm + " mm/h) ou ventos fortes (" + vento + " km/h). Risco de alagamento!";
         document.getElementById('weatherIcon').innerText = "⛈️";
         document.getElementById('climaStatus').innerText = "ALERTA VERMELHO";
       } else if (chuvaMm > 0) {
@@ -1080,12 +1063,10 @@
         document.getElementById('climaStatus').innerText = "Seguro (" + chanceProxima + "% chuva)";
       }
 
-      let statusArTexto = qualidadeAr <= 50 ? "Boa 🟢" : (qualidadeAr <= 100 ? "Moderada 🟡" : "Ruim/Crítica 🔴");
       document.getElementById('detalhesClima').innerHTML =
         "<strong>📍 Região:</strong> " + localAtual.nome + "<br>" +
-        "<strong>🌡️ Temperatura:</strong> " + temp + "°C (Sensação: " + sensacao + "°C)<br>" +
+        "<strong>🌡️ Temperatura:</strong> " + temp + "°C<br>" +
         "<strong>🌧️ Chuva Atual:</strong> " + chuvaMm + " mm/h | <strong>Previsão (3h):</strong> " + chanceProxima + "%<br>" +
-        "<strong>😷 Qualidade do Ar:</strong> " + statusArTexto + " (Índice AQI: " + qualidadeAr + ")<br>" +
         "<strong>💧 Umidade:</strong> " + umidade + "% | <strong>💨 Vento:</strong> " + vento + " km/h";
     } catch (e) {
       document.getElementById('climaStatus').innerText = "Erro de conexão";
@@ -1167,7 +1148,7 @@
       const limiteEstendido = Math.max(base1Hora, ultimoVotoV + (30 * 60 * 1000));
       return agora > limiteEstendido;
     }
-          }
+  }
     async function carregarComentarios() {
     const lista = document.getElementById('listaComentarios');
     if (!lista) return;
@@ -1302,7 +1283,7 @@
     } catch (e) {
       lista.innerHTML = "<div style='font-size:12px; color:#dc2626; text-align:center; padding:10px 0;'>Não foi possível conectar ao chat agora.</div>";
     }
-  }
+    }
     async function votarRelato(id, tipo, itemAtual) {
     if (!usuarioAtual || !perfilUsuario) {
       abrirModal('modalLogin');
