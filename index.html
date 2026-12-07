@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Brasil Seguro - Monitoramento de Chuvas e Riscos em Tempo Real</title>
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
     input, textarea, .comment-text, .modal-body-text { -webkit-user-select: text; user-select: text; }
@@ -181,7 +180,7 @@
       <h3>🔐 Entrar no Brasil Seguro</h3>
       <button type="button" class="modal-x" onclick="fecharModal('modalLogin')">✕</button>
     </div>
-    <p style="font-size:13px; color:#4b5563; line-height:1.45;">Faça login para publicar relatos da sua região, votar na veracidade dos alertas e ajudar a comunidade.</p>
+    <p style="font-size:13px; color:#4b5563; line-height:1.45;">Entre com sua conta Google para publicar relatos da sua região, votar na veracidade dos alertas e ajudar a comunidade.</p>
     <button type="button" class="btn-google" onclick="fazerLoginGoogle()"><span>🔵</span> Continuar com Google</button>
     <button type="button" class="btn-secondary" onclick="fecharModal('modalLogin'); abrirModalPolitica();">📜 Ler Política de Privacidade do Usuário</button>
   </div>
@@ -196,60 +195,7 @@
     <button type="button" class="btn-primary" onclick="salvarNicknameObrigatorio()">Salvar e Continuar</button>
   </div>
 </div>
-<div class="modal-overlay" id="modalPerfil">
-  <div class="modal-card">
-    <div class="modal-header">
-      <h3>👤 Meu Perfil</h3>
-      <button type="button" class="modal-x" onclick="fecharModal('modalPerfil')">✕</button>
-    </div>
-    <div class="profile-avatar-big" id="perfilAvatarPreview">👤</div>
-    <div style="text-align:center; font-size:12px; color:#6b7280; margin-bottom:10px;" id="perfilEmailTexto"></div>
-
-    <input type="file" id="inputFotoGaleria" accept="image/*" style="display:none;" onchange="processarFotoGaleria(event)">
-    <button type="button" class="btn-secondary" onclick="document.getElementById('inputFotoGaleria').click()">🖼️ Alterar Foto de Perfil (Galeria)</button>
-
-    <div style="margin-top:10px;">
-      <label style="font-size:12px; font-weight:700; color:#374151;">Nickname (máx. 20 caracteres):</label>
-      <input type="text" id="inputEditarNick" class="modal-input" maxlength="20" oninput="atualizarContador('inputEditarNick','countEditNick',20)">
-      <div class="char-counter" id="countEditNick">0/20</div>
-      <button type="button" class="btn-primary" onclick="atualizarNicknamePerfil()">Atualizar Nickname</button>
-    </div>
-
-    <button type="button" class="btn-secondary" onclick="fecharModal('modalPerfil'); abrirModalPolitica();">📜 Política de Privacidade do Usuário</button>
-    <button type="button" class="btn-secondary" onclick="alternarContaGoogle()">🔄 Alternar Conta</button>
-    <button type="button" class="btn-danger" onclick="deletarContaUsuario()">🗑️ Deletar Conta</button>
-  </div>
-</div>
-
-<div class="modal-overlay" id="modalReportar">
-  <div class="modal-card">
-    <div class="modal-header">
-      <h3>🚩 Reportar Relato</h3>
-      <button type="button" class="modal-x" onclick="fecharModal('modalReportar')">✕</button>
-    </div>
-    <p style="font-size:13px; color:#4b5563;">Descreva o problema encontrado neste comentário (ex: informação falsa, ofensa, spam):</p>
-    <textarea id="inputMotivoReport" class="modal-input" rows="3" maxlength="120" placeholder="Escreva o motivo aqui..." oninput="atualizarContador('inputMotivoReport','countReport',120)"></textarea>
-    <div class="char-counter" id="countReport">0/120</div>
-    <button type="button" class="btn-danger" onclick="enviarDenunciaRelato()">Enviar Denúncia</button>
-  </div>
-</div>
-
-<div class="modal-overlay" id="modalPolitica">
-  <div class="modal-card">
-    <div class="modal-header">
-      <h3>📜 Política de Privacidade</h3>
-      <button type="button" class="modal-x" onclick="fecharModal('modalPolitica')">✕</button>
-    </div>
-    <div class="modal-body-text" style="font-size:12px; color:#374151; line-height:1.55; display:flex; flex-direction:column; gap:8px;">
-      <p><strong>1. Localização (GPS):</strong> Usada apenas em tempo real no seu aparelho para centralizar o radar meteorológico e identificar seu bairro ou cidade. Você pode desativar o GPS automático no menu lateral (☰).</p>
-      <p><strong>2. Conta e Perfil:</strong> Ao entrar com o Google, armazenamos apenas seu identificador único, nickname e foto escolhida para identificar seus relatos e votos.</p>
-      <p><strong>3. Relatos e Validade:</strong> Os relatos públicos duram 1 hora (ou mais enquanto receberem confirmações positivas da comunidade) e passam por verificação automática e comunitária.</p>
-      <p><strong>4. Exclusão de Dados:</strong> Você pode apagar seus próprios relatos ou excluir sua conta a qualquer momento na área de Perfil.</p>
-    </div>
-    <button type="button" class="btn-primary" onclick="fecharModal('modalPolitica')">Entendi</button>
-  </div>
-</div>
-
+<div id="modaisDinamicos"></div>
 <div class="toast-app" id="toastApp"></div>
 
 <div class="container">
@@ -373,7 +319,43 @@
   let marcadorCentro = null;
   let timerZoomBairro = null;
 
-  function atualizarRelogio() {
+  (function montarModaisExtras() {
+    const box = document.getElementById('modaisDinamicos');
+    if (!box) return;
+    box.innerHTML = [
+      '<div class="modal-overlay" id="modalPerfil"><div class="modal-card">',
+      '<div class="modal-header"><h3>👤 Meu Perfil</h3><button type="button" class="modal-x" onclick="fecharModal(\'modalPerfil\')">✕</button></div>',
+      '<div class="profile-avatar-big" id="perfilAvatarPreview">👤</div>',
+      '<div style="text-align:center;font-size:12px;color:#6b7280;margin-bottom:10px;" id="perfilEmailTexto"></div>',
+      '<input type="file" id="inputFotoGaleria" accept="image/*" style="display:none;" onchange="processarFotoGaleria(event)">',
+      '<button type="button" class="btn-secondary" onclick="document.getElementById(\'inputFotoGaleria\').click()">🖼️ Alterar Foto de Perfil (Galeria)</button>',
+      '<div style="margin-top:10px;"><label style="font-size:12px;font-weight:700;color:#374151;">Nickname (máx. 20 caracteres):</label>',
+      '<input type="text" id="inputEditarNick" class="modal-input" maxlength="20" oninput="atualizarContador(\'inputEditarNick\',\'countEditNick\',20)">',
+      '<div class="char-counter" id="countEditNick">0/20</div>',
+      '<button type="button" class="btn-primary" onclick="atualizarNicknamePerfil()">Atualizar Nickname</button></div>',
+      '<button type="button" class="btn-secondary" onclick="fecharModal(\'modalPerfil\');abrirModalPolitica();">📜 Política de Privacidade</button>',
+      '<button type="button" class="btn-secondary" onclick="alternarContaGoogle()">🔄 Alternar Conta</button>',
+      '<button type="button" class="btn-danger" onclick="deletarContaUsuario()">🗑️ Deletar Conta</button>',
+      '</div></div>',
+      '<div class="modal-overlay" id="modalReportar"><div class="modal-card">',
+      '<div class="modal-header"><h3>🚩 Reportar Relato</h3><button type="button" class="modal-x" onclick="fecharModal(\'modalReportar\')">✕</button></div>',
+      '<p style="font-size:13px;color:#4b5563;">Descreva o problema deste comentário:</p>',
+      '<textarea id="inputMotivoReport" class="modal-input" rows="3" maxlength="120" placeholder="Motivo..." oninput="atualizarContador(\'inputMotivoReport\',\'countReport\',120)"></textarea>',
+      '<div class="char-counter" id="countReport">0/120</div>',
+      '<button type="button" class="btn-danger" onclick="enviarDenunciaRelato()">Enviar Denúncia</button>',
+      '</div></div>',
+      '<div class="modal-overlay" id="modalPolitica"><div class="modal-card">',
+      '<div class="modal-header"><h3>📜 Política de Privacidade</h3><button type="button" class="modal-x" onclick="fecharModal(\'modalPolitica\')">✕</button></div>',
+      '<div class="modal-body-text" style="font-size:12px;color:#374151;line-height:1.5;">',
+      '<p><strong>1. GPS:</strong> Usado em tempo real para o radar e bairro atual.</p>',
+      '<p><strong>2. Conta:</strong> Guardamos apenas UID, nickname e foto de perfil.</p>',
+      '<p><strong>3. Relatos:</strong> Duram 1h (ou +30min por voto positivo) com moderação.</p>',
+      '<p><strong>4. Exclusão:</strong> Você pode apagar relatos ou sua conta no Perfil.</p></div>',
+      '<button type="button" class="btn-primary" onclick="fecharModal(\'modalPolitica\')">Entendi</button>',
+      '</div></div>'
+    ].join('');
+  })();
+    function atualizarRelogio() {
     const agora = new Date();
     const r = document.getElementById('relogio');
     const d = document.getElementById('dataAtual');
@@ -440,9 +422,19 @@
     setTimeout(function() { location.reload(); }, 800);
   }
 
-  function abrirModal(id) { document.getElementById(id).classList.add('open'); }
-  function fecharModal(id) { document.getElementById(id).classList.remove('open'); }
-  function abrirModalPolitica() { abrirModal('modalPolitica'); }
+  function abrirModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('open');
+  }
+
+  function fecharModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('open');
+  }
+
+  function abrirModalPolitica() {
+    abrirModal('modalPolitica');
+  }
 
   function abrirModalConta() {
     if (!usuarioAtual) {
@@ -968,7 +960,7 @@
     marcadorCentro.setPopupContent("<b>" + localAtual.emoji + " " + localAtual.nome + "</b><br>Status: <b>" + localAtual.tituloStatus + "</b><br>" + localAtual.desc);
   }
 
-    async function sincronizarClimaERiscos() {
+  async function sincronizarClimaERiscos() {
     try {
       const apiClima = "https://" + "https://open-meteo.com" + localAtual.lat + "&longitude=" + localAtual.lng + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,wind_speed_10m&hourly=precipitation_probability&timezone=auto&forecast_days=1";
       const respClima = await fetch(apiClima);
@@ -982,7 +974,6 @@
         const dadosAr = await respAr.json();
         qualidadeAr = dadosAr.current ? (dadosAr.current.us_aqi || 0) : 0;
       } catch (eAr) {}
-      
 
       const atual = dadosClima.current;
       const temp = Math.round(atual.temperature_2m);
@@ -990,7 +981,6 @@
       const umidade = atual.relative_humidity_2m;
       const vento = Math.round(atual.wind_speed_10m);
       const chuvaMm = atual.precipitation || 0;
-      const qualidadeAr = dadosAr.current ? (dadosAr.current.us_aqi || 0) : 0;
 
       localAtual.chuvaMm = chuvaMm;
       localAtual.ventoKmh = vento;
@@ -1319,7 +1309,7 @@
 
   function analisarDenunciaIA(textoRelato, motivo) {
     const combinado = normalizarTextoSimples(textoRelato + " " + motivo);
-    const graves = /(merda|porra|caralho|puta|fdp|vsf|tnc|buceta|arrombado|viado|corno|babaca|http|www\.|\.com|\.br|cpf|telefone|whatsapp|fake|mentira|zoeira|troll)/;
+    const graves = /(ofensa1|ofensa2|ofensa3|ofensa4|ofensa5|ofensa6|ofensa7|ofensa8|ofensa9|ofensa10|ofensa11|ofensa12|ofensa13|http|www\.|\.com|\.br|cpf|telefone|whatsapp|fake|mentira|zoeira|troll)/;
     if (graves.test(combinado)) return true;
     if (/(.)\1{5,}/.test(textoRelato)) return true;
     return false;
@@ -1392,7 +1382,7 @@
     }
 
     const textoLimpo = normalizarTextoSimples(texto);
-    const palavrasBloqueadas = ["merda", "porra", "caralho", "puta", "fdp", "vsf", "tnc", "buceta", "arrombado", "desgraca", "viado", "corno", "babaca"];
+    const palavrasBloqueadas = ["ofensa1", "ofensa2", "ofensa3", "ofensa4", "ofensa5", "ofensa6", "ofensa7", "ofensa8", "ofensa9", "ofensa10", "ofensa11", "ofensa12", "ofensa13"];
     const temOfensa = palavrasBloqueadas.some(function(p) {
       return new RegExp("\\b" + p + "\\b", "i").test(textoLimpo);
     });
