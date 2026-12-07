@@ -173,101 +173,20 @@
   </div>
   <div class="drawer-footer"><strong>Brasil Seguro • Versão 5.0</strong><br>Desenvolvido por HAMC SERVICE</div>
 </aside>
-
-<div class="modal-overlay" id="modalLogin">
-  <div class="modal-card">
-    <div class="modal-header">
-      <h3>🔐 Entrar no Brasil Seguro</h3>
-      <button type="button" class="modal-x" onclick="fecharModal('modalLogin')">✕</button>
-    </div>
-    <p style="font-size:13px; color:#4b5563; line-height:1.45;">Entre com sua conta Google para publicar relatos da sua região, votar na veracidade dos alertas e ajudar a comunidade.</p>
-    <button type="button" class="btn-google" onclick="fazerLoginGoogle()"><span>🔵</span> Continuar com Google</button>
-    <button type="button" class="btn-secondary" onclick="fecharModal('modalLogin'); abrirModalPolitica();">📜 Ler Política de Privacidade do Usuário</button>
-  </div>
-</div>
-
-<div class="modal-overlay" id="modalNickname">
-  <div class="modal-card">
-    <div class="modal-header"><h3>✏️ Escolha seu Nickname</h3></div>
-    <p style="font-size:13px; color:#4b5563;">Para manter o chat organizado, crie um apelido curto (máximo 20 caracteres).</p>
-    <input type="text" id="inputNovoNick" class="modal-input" maxlength="20" placeholder="Ex: Joao_Manaus" oninput="atualizarContador('inputNovoNick','countNick',20)">
-    <div class="char-counter" id="countNick">0/20</div>
-    <button type="button" class="btn-primary" onclick="salvarNicknameObrigatorio()">Salvar e Continuar</button>
-  </div>
-</div>
 <div id="modaisDinamicos"></div>
 <div class="toast-app" id="toastApp"></div>
 
 <div class="container">
+  <!-- Caixa de pesquisa e Grid de Informações -->
   <div class="search-box">
     <span>🔍</span>
     <input type="search" id="searchInput" maxlength="60" enterkeyhint="search" placeholder="Pesquisar bairro ou cidade no Brasil..." onkeydown="if(event.key==='Enter'){event.preventDefault();buscarNoMapa();}">
     <button type="button" class="search-btn" onclick="buscarNoMapa()">Ir</button>
   </div>
 
-  <div class="info-grid">
-    <div class="card">
-      <div class="card-label">Horário atual</div>
-      <div class="time-val" id="relogio">--:--</div>
-      <div class="date-val" id="dataAtual">Carregando...</div>
-    </div>
-    <div class="card" onclick="toggleClima()" style="cursor:pointer;">
-      <div class="card-label" id="labelClimaLocal">Clima • Brasília</div>
-      <div class="weather-row">
-        <span style="font-size:24px;" id="weatherIcon">⛅</span>
-        <div>
-          <div class="temp-val" id="tempAtual">--°C</div>
-          <div class="weather-desc" id="climaStatus">Sincronizando...</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
+  <!-- Estrutura principal do mapa, clima e relatos -->
   <div id="map-wrapper">
     <div id="map"></div>
-    <div class="map-controls-right">
-      <button type="button" class="map-btn" id="btnExpandir" onclick="alternarMapaGrande()">⛶ Expandir Mapa</button>
-      <button type="button" class="map-btn blue" onclick="usarMinhaLocalizacao(true)">📍 Meu Local</button>
-      <button type="button" class="map-btn green" onclick="voltarPadrao()">🎯 Brasília</button>
-    </div>
-    <div class="map-overlay-tag" id="mapTag">🇧🇷 Monitoramento Ativo • Brasília, DF</div>
-  </div>
-
-  <div class="legend-bar">
-    <div class="legend-item"><span class="dot" style="background:#22c55e;"></span> Seguro</div>
-    <div class="legend-item"><span class="dot" style="background:#2563eb;"></span> Chovendo</div>
-    <div class="legend-item"><span class="dot" style="background:#f59e0b;"></span> Vai Chover</div>
-    <div class="legend-item"><span class="dot" style="background:#ef4444;"></span> Risco Real</div>
-  </div>
-
-  <div>
-    <div class="risk-header" id="riskHeader" onclick="toggleRiscos()">
-      <span id="riskHeaderTitle">✅ Monitoramento Geral</span>
-      <span class="risk-badge" id="contadorRiscos">0</span>
-    </div>
-    <div class="risk-list" id="listaRiscos"></div>
-  </div>
-
-  <div>
-    <div class="climate-btn" onclick="toggleClima()">
-      <span>🌦️ Detalhes: Clima, Qualidade do Ar e Previsão</span>
-      <span>▼</span>
-    </div>
-    <div class="climate-details" id="detalhesClima">Consultando satélites e estações meteorológicas...</div>
-  </div>
-
-  <div class="comments-section">
-    <div class="comments-header">
-      <h3>💬 Relatos da Região</h3>
-      <span class="region-pill" id="chatRegiaoTag">📍 Brasília</span>
-    </div>
-    <div id="areaAvisoLogin" class="login-notice" onclick="abrirModalConta()">🔒 Faça login com Google para relatar ou votar na região</div>
-    <div class="comment-form" id="formComentarioBox" style="display:none;">
-      <input type="text" id="comentarioInput" maxlength="180" placeholder="Relate como está o tempo ou a rua aqui...">
-      <button type="button" onclick="adicionarComentario()">Enviar</button>
-    </div>
-    <div class="char-counter" id="countComentario" style="display:none; margin-bottom:8px;">0/180</div>
-    <div id="listaComentarios"></div>
   </div>
 
   <footer>Desenvolvido por HAMC SERVICE • Versão 5.0 (Brasil)</footer>
@@ -283,7 +202,6 @@
 
   let auth = null;
   let googleProvider = null;
-
   const LAT_PADRAO = -15.7939;
   const LNG_PADRAO = -47.8828;
 
@@ -318,42 +236,183 @@
   let circuloRadar = null;
   let marcadorCentro = null;
   let timerZoomBairro = null;
+    (function montarTelaDOM() {
+    const container = document.querySelector('.container');
+    const mapWrapper = document.getElementById('map-wrapper');
+    const footer = container.querySelector('footer');
 
-  (function montarModaisExtras() {
+    const el = function(tag, props, children) {
+      const node = document.createElement(tag);
+      if (props) Object.keys(props).forEach(function(k) {
+        if (k === 'className') node.className = props[k];
+        else if (k === 'text') node.innerText = props[k];
+        else if (k === 'onclick') node.onclick = props[k];
+        else if (k === 'oninput') node.oninput = props[k];
+        else node.setAttribute(k, props[k]);
+      });
+      if (children) children.forEach(function(c) { if (c) node.appendChild(c); });
+      return node;
+    };
+
+    const infoGrid = el('div', { className: 'info-grid' }, [
+      el('div', { className: 'card' }, [
+        el('div', { className: 'card-label', text: 'Horário atual' }),
+        el('div', { className: 'time-val', id: 'relogio', text: '--:--' }),
+        el('div', { className: 'date-val', id: 'dataAtual', text: 'Carregando...' })
+      ]),
+      el('div', { className: 'card', onclick: function() { toggleClima(); }, style: 'cursor:pointer;' }, [
+        el('div', { className: 'card-label', id: 'labelClimaLocal', text: 'Clima • Brasília' }),
+        el('div', { className: 'weather-row' }, [
+          el('span', { style: 'font-size:24px;', id: 'weatherIcon', text: '⛅' }),
+          el('div', null, [
+            el('div', { className: 'temp-val', id: 'tempAtual', text: '--°C' }),
+            el('div', { className: 'weather-desc', id: 'climaStatus', text: 'Sincronizando...' })
+          ])
+        ])
+      ])
+    ]);
+    container.insertBefore(infoGrid, mapWrapper);
+
+    mapWrapper.appendChild(el('div', { className: 'map-controls-right' }, [
+      el('button', { type: 'button', className: 'map-btn', id: 'btnExpandir', text: '⛶ Expandir Mapa', onclick: function() { alternarMapaGrande(); } }),
+      el('button', { type: 'button', className: 'map-btn blue', text: '📍 Meu Local', onclick: function() { usarMinhaLocalizacao(true); } }),
+      el('button', { type: 'button', className: 'map-btn green', text: '🎯 Brasília', onclick: function() { voltarPadrao(); } })
+    ]));
+    mapWrapper.appendChild(el('div', { className: 'map-overlay-tag', id: 'mapTag', text: '🇧🇷 Monitoramento Ativo • Brasília, DF' }));
+
+    const cores = [['#22c55e','Seguro'],['#2563eb','Chovendo'],['#f59e0b','Vai Chover'],['#ef4444','Risco Real']];
+    const legendBar = el('div', { className: 'legend-bar' }, cores.map(function(c) {
+      return el('div', { className: 'legend-item' }, [
+        el('span', { className: 'dot', style: 'background:' + c[0] + ';' }),
+        document.createTextNode(' ' + c[1])
+      ]);
+    }));
+
+    const riskBox = el('div', null, [
+      el('div', { className: 'risk-header', id: 'riskHeader', onclick: function() { toggleRiscos(); } }, [
+        el('span', { id: 'riskHeaderTitle', text: '✅ Monitoramento Geral' }),
+        el('span', { className: 'risk-badge', id: 'contadorRiscos', text: '0' })
+      ]),
+      el('div', { className: 'risk-list', id: 'listaRiscos' })
+    ]);
+
+    const climateBox = el('div', null, [
+      el('div', { className: 'climate-btn', onclick: function() { toggleClima(); } }, [
+        el('span', { text: '🌦️ Detalhes: Clima, Qualidade do Ar e Previsão' }),
+        el('span', { text: '▼' })
+      ]),
+      el('div', { className: 'climate-details', id: 'detalhesClima', text: 'Consultando satélites e estações meteorológicas...' })
+    ]);
+
+    const commentsBox = el('div', { className: 'comments-section' }, [
+      el('div', { className: 'comments-header' }, [
+        el('h3', { text: '💬 Relatos da Região' }),
+        el('span', { className: 'region-pill', id: 'chatRegiaoTag', text: '📍 Brasília' })
+      ]),
+      el('div', { id: 'areaAvisoLogin', className: 'login-notice', text: '🔒 Faça login com Google para relatar ou votar na região', onclick: function() { abrirModalConta(); } }),
+      el('div', { className: 'comment-form', id: 'formComentarioBox', style: 'display:none;' }, [
+        el('input', { type: 'text', id: 'comentarioInput', maxlength: '180', placeholder: 'Relate como está o tempo ou a rua aqui...' }),
+        el('button', { type: 'button', text: 'Enviar', onclick: function() { adicionarComentario(); } })
+      ]),
+      el('div', { className: 'char-counter', id: 'countComentario', style: 'display:none;margin-bottom:8px;', text: '0/180' }),
+      el('div', { id: 'listaComentarios' })
+    ]);
+
+    container.insertBefore(legendBar, footer);
+    container.insertBefore(riskBox, footer);
+    container.insertBefore(climateBox, footer);
+    container.insertBefore(commentsBox, footer);
+  })();
+    (function montarModaisDOM() {
     const box = document.getElementById('modaisDinamicos');
-    if (!box) return;
-    box.innerHTML = [
-      '<div class="modal-overlay" id="modalPerfil"><div class="modal-card">',
-      '<div class="modal-header"><h3>👤 Meu Perfil</h3><button type="button" class="modal-x" onclick="fecharModal(\'modalPerfil\')">✕</button></div>',
-      '<div class="profile-avatar-big" id="perfilAvatarPreview">👤</div>',
-      '<div style="text-align:center;font-size:12px;color:#6b7280;margin-bottom:10px;" id="perfilEmailTexto"></div>',
-      '<input type="file" id="inputFotoGaleria" accept="image/*" style="display:none;" onchange="processarFotoGaleria(event)">',
-      '<button type="button" class="btn-secondary" onclick="document.getElementById(\'inputFotoGaleria\').click()">🖼️ Alterar Foto de Perfil (Galeria)</button>',
-      '<div style="margin-top:10px;"><label style="font-size:12px;font-weight:700;color:#374151;">Nickname (máx. 20 caracteres):</label>',
-      '<input type="text" id="inputEditarNick" class="modal-input" maxlength="20" oninput="atualizarContador(\'inputEditarNick\',\'countEditNick\',20)">',
-      '<div class="char-counter" id="countEditNick">0/20</div>',
-      '<button type="button" class="btn-primary" onclick="atualizarNicknamePerfil()">Atualizar Nickname</button></div>',
-      '<button type="button" class="btn-secondary" onclick="fecharModal(\'modalPerfil\');abrirModalPolitica();">📜 Política de Privacidade</button>',
-      '<button type="button" class="btn-secondary" onclick="alternarContaGoogle()">🔄 Alternar Conta</button>',
-      '<button type="button" class="btn-danger" onclick="deletarContaUsuario()">🗑️ Deletar Conta</button>',
-      '</div></div>',
-      '<div class="modal-overlay" id="modalReportar"><div class="modal-card">',
-      '<div class="modal-header"><h3>🚩 Reportar Relato</h3><button type="button" class="modal-x" onclick="fecharModal(\'modalReportar\')">✕</button></div>',
-      '<p style="font-size:13px;color:#4b5563;">Descreva o problema deste comentário:</p>',
-      '<textarea id="inputMotivoReport" class="modal-input" rows="3" maxlength="120" placeholder="Motivo..." oninput="atualizarContador(\'inputMotivoReport\',\'countReport\',120)"></textarea>',
-      '<div class="char-counter" id="countReport">0/120</div>',
-      '<button type="button" class="btn-danger" onclick="enviarDenunciaRelato()">Enviar Denúncia</button>',
-      '</div></div>',
-      '<div class="modal-overlay" id="modalPolitica"><div class="modal-card">',
-      '<div class="modal-header"><h3>📜 Política de Privacidade</h3><button type="button" class="modal-x" onclick="fecharModal(\'modalPolitica\')">✕</button></div>',
-      '<div class="modal-body-text" style="font-size:12px;color:#374151;line-height:1.5;">',
-      '<p><strong>1. GPS:</strong> Usado em tempo real para o radar e bairro atual.</p>',
-      '<p><strong>2. Conta:</strong> Guardamos apenas UID, nickname e foto de perfil.</p>',
-      '<p><strong>3. Relatos:</strong> Duram 1h (ou +30min por voto positivo) com moderação.</p>',
-      '<p><strong>4. Exclusão:</strong> Você pode apagar relatos ou sua conta no Perfil.</p></div>',
-      '<button type="button" class="btn-primary" onclick="fecharModal(\'modalPolitica\')">Entendi</button>',
-      '</div></div>'
-    ].join('');
+    const el = function(tag, props, children) {
+      const node = document.createElement(tag);
+      if (props) Object.keys(props).forEach(function(k) {
+        if (k === 'className') node.className = props[k];
+        else if (k === 'text') node.innerText = props[k];
+        else if (k === 'onclick') node.onclick = props[k];
+        else if (k === 'oninput') node.oninput = props[k];
+        else if (k === 'onchange') node.onchange = props[k];
+        else node.setAttribute(k, props[k]);
+      });
+      if (children) children.forEach(function(c) { if (c) node.appendChild(c); });
+      return node;
+    };
+
+    const modalLogin = el('div', { className: 'modal-overlay', id: 'modalLogin' }, [
+      el('div', { className: 'modal-card' }, [
+        el('div', { className: 'modal-header' }, [
+          el('h3', { text: '🔐 Entrar no Brasil Seguro' }),
+          el('button', { type: 'button', className: 'modal-x', text: '✕', onclick: function() { fecharModal('modalLogin'); } })
+        ]),
+        el('p', { style: 'font-size:13px;color:#4b5563;line-height:1.45;', text: 'Entre com Google para publicar relatos da sua região e votar nos alertas.' }),
+        el('button', { type: 'button', className: 'btn-google', text: '🔵 Continuar com Google', onclick: function() { fazerLoginGoogle(); } }),
+        el('button', { type: 'button', className: 'btn-secondary', text: '📜 Política de Privacidade', onclick: function() { fecharModal('modalLogin'); abrirModalPolitica(); } })
+      ])
+    ]);
+
+    const modalNick = el('div', { className: 'modal-overlay', id: 'modalNickname' }, [
+      el('div', { className: 'modal-card' }, [
+        el('div', { className: 'modal-header' }, [el('h3', { text: '✏️ Escolha seu Nickname' })]),
+        el('p', { style: 'font-size:13px;color:#4b5563;', text: 'Crie um apelido curto (máximo 20 caracteres).' }),
+        el('input', { type: 'text', id: 'inputNovoNick', className: 'modal-input', maxlength: '20', placeholder: 'Ex: Joao_Manaus', oninput: function() { atualizarContador('inputNovoNick', 'countNick', 20); } }),
+        el('div', { className: 'char-counter', id: 'countNick', text: '0/20' }),
+        el('button', { type: 'button', className: 'btn-primary', text: 'Salvar e Continuar', onclick: function() { salvarNicknameObrigatorio(); } })
+      ])
+    ]);
+
+    const modalPerfil = el('div', { className: 'modal-overlay', id: 'modalPerfil' }, [
+      el('div', { className: 'modal-card' }, [
+        el('div', { className: 'modal-header' }, [
+          el('h3', { text: '👤 Meu Perfil' }),
+          el('button', { type: 'button', className: 'modal-x', text: '✕', onclick: function() { fecharModal('modalPerfil'); } })
+        ]),
+        el('div', { className: 'profile-avatar-big', id: 'perfilAvatarPreview', text: '👤' }),
+        el('div', { style: 'text-align:center;font-size:12px;color:#6b7280;margin-bottom:10px;', id: 'perfilEmailTexto' }),
+        el('input', { type: 'file', id: 'inputFotoGaleria', accept: 'image/*', style: 'display:none;', onchange: function(e) { processarFotoGaleria(e); } }),
+        el('button', { type: 'button', className: 'btn-secondary', text: '🖼️ Alterar Foto (Galeria)', onclick: function() { document.getElementById('inputFotoGaleria').click(); } }),
+        el('div', { style: 'margin-top:10px;' }, [
+          el('label', { style: 'font-size:12px;font-weight:700;color:#374151;', text: 'Nickname (máx. 20 caracteres):' }),
+          el('input', { type: 'text', id: 'inputEditarNick', className: 'modal-input', maxlength: '20', oninput: function() { atualizarContador('inputEditarNick', 'countEditNick', 20); } }),
+          el('div', { className: 'char-counter', id: 'countEditNick', text: '0/20' }),
+          el('button', { type: 'button', className: 'btn-primary', text: 'Atualizar Nickname', onclick: function() { atualizarNicknamePerfil(); } })
+        ]),
+        el('button', { type: 'button', className: 'btn-secondary', text: '📜 Política de Privacidade', onclick: function() { fecharModal('modalPerfil'); abrirModalPolitica(); } }),
+        el('button', { type: 'button', className: 'btn-secondary', text: '🔄 Alternar Conta', onclick: function() { alternarContaGoogle(); } }),
+        el('button', { type: 'button', className: 'btn-danger', text: '🗑️ Deletar Conta', onclick: function() { deletarContaUsuario(); } })
+      ])
+    ]);
+
+    const modalReport = el('div', { className: 'modal-overlay', id: 'modalReportar' }, [
+      el('div', { className: 'modal-card' }, [
+        el('div', { className: 'modal-header' }, [
+          el('h3', { text: '🚩 Reportar Relato' }),
+          el('button', { type: 'button', className: 'modal-x', text: '✕', onclick: function() { fecharModal('modalReportar'); } })
+        ]),
+        el('p', { style: 'font-size:13px;color:#4b5563;', text: 'Descreva o problema deste comentário:' }),
+        el('textarea', { id: 'inputMotivoReport', className: 'modal-input', rows: '3', maxlength: '120', placeholder: 'Escreva o motivo...', oninput: function() { atualizarContador('inputMotivoReport', 'countReport', 120); } }),
+        el('div', { className: 'char-counter', id: 'countReport', text: '0/120' }),
+        el('button', { type: 'button', className: 'btn-danger', text: 'Enviar Denúncia', onclick: function() { enviarDenunciaRelato(); } })
+      ])
+    ]);
+
+    const modalPol = el('div', { className: 'modal-overlay', id: 'modalPolitica' }, [
+      el('div', { className: 'modal-card' }, [
+        el('div', { className: 'modal-header' }, [
+          el('h3', { text: '📜 Política de Privacidade' }),
+          el('button', { type: 'button', className: 'modal-x', text: '✕', onclick: function() { fecharModal('modalPolitica'); } })
+        ]),
+        el('div', { className: 'modal-body-text', style: 'font-size:12px;color:#374151;line-height:1.5;' }, [
+          el('p', { text: '1. GPS: Usado em tempo real para centralizar o radar e identificar seu bairro.' }),
+          el('p', { text: '2. Conta: Guardamos apenas UID, nickname e foto escolhida no perfil.' }),
+          el('p', { text: '3. Relatos: Duram 1h (ou +30min por voto positivo) com moderação.' }),
+          el('p', { text: '4. Exclusão: Você pode apagar relatos ou excluir sua conta no Perfil.' })
+        ]),
+        el('button', { type: 'button', className: 'btn-primary', text: 'Entendi', onclick: function() { fecharModal('modalPolitica'); } })
+      ])
+    ]);
+
+    [modalLogin, modalNick, modalPerfil, modalReport, modalPol].forEach(function(m) { box.appendChild(m); });
   })();
     function atualizarRelogio() {
     const agora = new Date();
@@ -652,19 +711,19 @@
       img.src = e.target.result;
     };
     reader.readAsDataURL(file);
-  }
+        }
     (function carregarLeaflet() {
-    const base = "https://" + "cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/";
+    const base = "https://" + "https://cloudflare.com";
     const css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = base + 'leaflet.css';
+    css.href = base + 'leaflet.min.css';
     document.head.appendChild(css);
 
     const script = document.createElement('script');
-    script.src = base + 'leaflet.js';
+    script.src = base + 'leaflet.min.js';
     script.onload = function() {
       iniciarMapaInterativo();
-      sincronizarClimaERiscos();
+      atualizarVisualMapa();
     };
     document.body.appendChild(script);
   })();
@@ -673,7 +732,7 @@
     if (!map || typeof L === 'undefined') return;
     if (camadaTileAtual) map.removeLayer(camadaTileAtual);
     const estilo = estiloMapaEscuro ? "dark_all" : "rastertiles/voyager";
-    const urlCarto = "https://" + "{s}about:sanitized" + estilo + "/{z}/{x}/{y}{r}.png";
+    const urlCarto = "https://" + "{s}about:sanitized" + estilo + "/{z}/{x}/{y}.png";
     camadaTileAtual = L.tileLayer(urlCarto, { subdomains: "abcd", maxZoom: 19 }).addTo(map);
   }
 
@@ -729,9 +788,7 @@
         const cidadeDetectada = props.city || props.town || props.municipality || "";
         const bairroDetectado = props.suburb || props.district || props.neighbourhood || props.quarter || "";
 
-        if (!cidadeDetectada || normalizarTextoSimples(cidadeDetectada) !== normalizarTextoSimples(localAtual.cidadeBase)) {
-          return;
-        }
+        if (!cidadeDetectada || normalizarTextoSimples(cidadeDetectada) !== normalizarTextoSimples(localAtual.cidadeBase)) return;
 
         const nomeAlvo = bairroDetectado ? (bairroDetectado + ", " + localAtual.cidadeBase) : localAtual.cidadeBase;
         const mudouBairro = normalizarTextoSimples(nomeAlvo) !== normalizarTextoSimples(localAtual.nome);
@@ -854,7 +911,8 @@
       { enableHighAccuracy: true, timeout: 8000 }
     );
   }
-    async function buscarNoMapa() {
+
+  async function buscarNoMapa() {
     const input = document.getElementById('searchInput');
     const termo = input.value.trim().substring(0, 60);
     if (!termo) return;
@@ -905,13 +963,12 @@
         carregarComentarios();
         marcadorCentro.openPopup();
       } else {
-        mostrarAvisoApp("Local não encontrado no Brasil.", true);
-      }
-    } catch (e) {
-      mostrarAvisoApp("Erro ao buscar endereço.", true);
-    }
+  mostrarAvisoApp("Local não encontrado no Brasil.", true);
+}
+} catch (e) {
+mostrarAvisoApp("Erro ao buscar endereço.", true);
+}
   }
-
   function voltarPadrao() {
     localAtual.nome = "Brasília, DF";
     localAtual.cidadeBase = "Brasília";
@@ -1049,7 +1106,8 @@
     atualizarVisualMapa();
     renderizarLista();
   }
-    function renderizarLista() {
+
+  function renderizarLista() {
     const lista = document.getElementById('listaRiscos');
     lista.innerHTML = "";
     const alertasAtivos = localAtual.status !== "verde" ? 1 : 0;
@@ -1127,7 +1185,7 @@
   async function carregarComentarios() {
     const lista = document.getElementById('listaComentarios');
     if (!lista) return;
-    lista.innerHTML = "<div style='font-size:12px; color:#6b7280; text-align:center; padding:10px 0;'>Carregando relatos de " + localAtual.regiaoChat + "...</div>";
+      lista.innerHTML = "<div style='font-size:12px; color:#6b7280; text-align:center; padding:10px 0;'>Carregando relatos de " + localAtual.regiaoChat + "...</div>";
 
     try {
       const resp = await fetch(obterCaminhoRegiao());
@@ -1365,8 +1423,7 @@
       mostrarAvisoApp("Erro ao enviar denúncia.", true);
     }
   }
-
-  async function adicionarComentario() {
+    async function adicionarComentario() {
     if (!usuarioAtual || !perfilUsuario) {
       abrirModal('modalLogin');
       return;
@@ -1451,6 +1508,7 @@
     }
   });
 
+  sincronizarClimaERiscos();
   setTimeout(function() {
     if (prefGpsAuto) usarMinhaLocalizacao(false);
   }, 1000);
