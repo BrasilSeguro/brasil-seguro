@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Brasil Seguro - Monitoramento de Chuvas e Riscos em Tempo Real</title>
-  <link rel="stylesheet" href="https://unpkg.com" />
-  <script src="https://unpkg.com"></script>
+  <link rel="stylesheet" href="https://jsdelivr.net" />
+  <script src="https://jsdelivr.net"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
     input, textarea, .comment-text, .modal-body-text { -webkit-user-select: text; user-select: text; }
@@ -155,7 +155,7 @@
         <div class="switch-toggle on" id="toggleGpsSwitch"></div>
       </div>
       <div class="drawer-item" onclick="alternarCamadaMapa()">
-        <div>🗺️ Estilo do Mapa<small id="textoCamadaMapa">Modo Claro (Alta Velocidade)</small></div>
+        <div>🗺️ Estilo do Mapa<small id="textoCamadaMapa">Modo Claro (Padrão)</small></div>
         <span>🔄</span>
       </div>
       <div class="drawer-item" onclick="alternarAvisosTela()">
@@ -444,7 +444,7 @@
   function abrirMenuLateral() {
     document.getElementById('toggleGpsSwitch').className = prefGpsAuto ? "switch-toggle on" : "switch-toggle";
     document.getElementById('toggleAvisosSwitch').className = prefAvisos ? "switch-toggle on" : "switch-toggle";
-    document.getElementById('textoCamadaMapa').innerText = estiloMapaEscuro ? "Modo Escuro (Noturno)" : "Modo Claro (Alta Velocidade)";
+    document.getElementById('textoCamadaMapa').innerText = estiloMapaEscuro ? "Modo Escuro (Noturno)" : "Modo Claro (Padrão)";
     document.getElementById('drawerBackdrop').classList.add('open');
     document.getElementById('sideDrawer').classList.add('open');
   }
@@ -470,7 +470,7 @@
   function alternarCamadaMapa() {
     estiloMapaEscuro = !estiloMapaEscuro;
     localStorage.setItem("bs_mapa_escuro", estiloMapaEscuro ? "true" : "false");
-    document.getElementById('textoCamadaMapa').innerText = estiloMapaEscuro ? "Modo Escuro (Noturno)" : "Modo Claro (Alta Velocidade)";
+    document.getElementById('textoCamadaMapa').innerText = estiloMapaEscuro ? "Modo Escuro (Noturno)" : "Modo Claro (Padrão)";
     aplicarEstiloTileMapa();
   }
 
@@ -712,13 +712,13 @@
       img.src = e.target.result;
     };
     reader.readAsDataURL(file);
-  }
+        }
     function aplicarEstiloTileMapa() {
     if (!map || typeof L === 'undefined') return;
     if (camadaTileAtual) map.removeLayer(camadaTileAtual);
     const urlTile = estiloMapaEscuro
       ? 'https://{s}about:sanitized{z}/{x}/{y}.png'
-      : 'https://arcgisonline.com{z}/{y}/{x}';
+      : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
     camadaTileAtual = L.tileLayer(urlTile, { maxZoom: 19 }).addTo(map);
   }
 
@@ -956,8 +956,7 @@
       mostrarAvisoApp("Erro ao buscar endereço.", true);
     }
   }
-
-  function voltarPadrao() {
+    function voltarPadrao() {
     localAtual.nome = "Brasília, DF";
     localAtual.cidadeBase = "Brasília";
     localAtual.regiaoChat = "Brasília";
@@ -966,7 +965,7 @@
     localAtual.lng = LNG_PADRAO;
     if (map) {
       map.setView([LAT_PADRAO, LNG_PADRAO], 12);
-        circuloRadar.setLatLng([LAT_PADRAO, LNG_PADRAO]);
+      circuloRadar.setLatLng([LAT_PADRAO, LNG_PADRAO]);
       circuloRadar.setRadius(3500);
       marcadorCentro.setLatLng([LAT_PADRAO, LNG_PADRAO]);
     }
@@ -1089,7 +1088,7 @@
         "<strong>😷 Qualidade do Ar:</strong> " + statusArTexto + " (Índice AQI: " + qualidadeAr + ")<br>" +
         "<strong>💧 Umidade:</strong> " + umidade + "% | <strong>💨 Vento:</strong> " + vento + " km/h";
     } catch (e) {
-      document.getElementById('climaStatus').innerText = "Erro: " + (e.message || "rede");
+      document.getElementById('climaStatus').innerText = "Erro de conexão";
     }
     atualizarVisualMapa();
     renderizarLista();
@@ -1168,7 +1167,7 @@
       const limiteEstendido = Math.max(base1Hora, ultimoVotoV + (30 * 60 * 1000));
       return agora > limiteEstendido;
     }
-  }
+          }
     async function carregarComentarios() {
     const lista = document.getElementById('listaComentarios');
     if (!lista) return;
@@ -1303,7 +1302,7 @@
     } catch (e) {
       lista.innerHTML = "<div style='font-size:12px; color:#dc2626; text-align:center; padding:10px 0;'>Não foi possível conectar ao chat agora.</div>";
     }
-                                           }
+  }
     async function votarRelato(id, tipo, itemAtual) {
     if (!usuarioAtual || !perfilUsuario) {
       abrirModal('modalLogin');
