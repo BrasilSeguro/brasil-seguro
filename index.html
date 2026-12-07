@@ -49,8 +49,7 @@
     .btn-danger { width: 100%; background: #fee2e2; color: #dc2626; border: none; padding: 10px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; margin-top: 8px; }
     .profile-avatar-big { width: 74px; height: 74px; border-radius: 50%; background: #e5e7eb; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; color: #14532d; overflow: hidden; border: 3px solid #14532d; }
     .profile-avatar-big img { width: 100%; height: 100%; object-fit: cover; }
-
-    .container { max-width: 500px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+        .container { max-width: 500px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
     .search-box { background: white; border-radius: 12px; padding: 8px 12px; display: flex; align-items: center; gap: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
     .search-box input { border: none; outline: none; width: 100%; font-size: 15px; }
     .search-btn { background: #14532d; color: white; border: none; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
@@ -72,7 +71,8 @@
     .map-btn.green { background: rgba(20, 83, 45, 0.94); }
     .map-btn.blue { background: rgba(29, 78, 216, 0.94); }
     .map-overlay-tag { position: absolute; bottom: 8px; left: 8px; background: rgba(17, 24, 39, 0.88); color: white; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 8px; z-index: 800; pointer-events: none; max-width: 75%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .risk-header { background: #14532d; color: white; border-radius: 14px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: background 0.3s; }
+
+    .risk-header { background: #14532d; color: white; border-radius: 14px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: background 0.3s; }
     .risk-header.alerta-azul { background: #1d4ed8; }
     .risk-header.alerta-amarelo { background: #b45309; }
     .risk-header.alerta-vermelho { background: #b91c1c; }
@@ -173,18 +173,17 @@
   </div>
   <div class="drawer-footer"><strong>Brasil Seguro • Versão 5.0</strong><br>Desenvolvido por HAMC SERVICE</div>
 </aside>
+
 <div id="modaisDinamicos"></div>
 <div class="toast-app" id="toastApp"></div>
 
 <div class="container">
-  <!-- Caixa de pesquisa e Grid de Informações -->
   <div class="search-box">
     <span>🔍</span>
     <input type="search" id="searchInput" maxlength="60" enterkeyhint="search" placeholder="Pesquisar bairro ou cidade no Brasil..." onkeydown="if(event.key==='Enter'){event.preventDefault();buscarNoMapa();}">
     <button type="button" class="search-btn" onclick="buscarNoMapa()">Ir</button>
   </div>
 
-  <!-- Estrutura principal do mapa, clima e relatos -->
   <div id="map-wrapper">
     <div id="map"></div>
   </div>
@@ -236,7 +235,8 @@
   let circuloRadar = null;
   let marcadorCentro = null;
   let timerZoomBairro = null;
-    (function montarTelaDOM() {
+
+  (function montarTelaDOM() {
     const container = document.querySelector('.container');
     const mapWrapper = document.getElementById('map-wrapper');
     const footer = container.querySelector('footer');
@@ -711,8 +711,8 @@
       img.src = e.target.result;
     };
     reader.readAsDataURL(file);
-        }
-      (function carregarLeaflet() {
+      }
+    (function carregarLeaflet() {
     const base = "https://" + "https://unpkg.com";
     const css = document.createElement('link');
     css.rel = 'stylesheet';
@@ -733,7 +733,7 @@
     if (camadaTileAtual) map.removeLayer(camadaTileAtual);
     const urlTile = estiloMapaEscuro
       ? "https://" + "{s}about:sanitized{z}/{x}/{y}.png"
-      : "https://" + "{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+      : "https://" + "https://arcgisonline.com{z}/{y}/{x}";
     camadaTileAtual = L.tileLayer(urlTile, { maxZoom: 19 }).addTo(map);
   }
 
@@ -1020,14 +1020,16 @@ mostrarAvisoApp("Erro ao buscar endereço.", true);
 
   async function sincronizarClimaERiscos() {
     try {
-      const apiClima = "https://" + "https://open-meteo.com" + localAtual.lat + "&longitude=" + localAtual.lng + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,wind_speed_10m&hourly=precipitation_probability&timezone=auto&forecast_days=1";
+      const latFmt = Number(localAtual.lat).toFixed(4);
+      const lngFmt = Number(localAtual.lng).toFixed(4);
+      const apiClima = "https://" + "https://open-meteo.com" + latFmt + "&longitude=" + lngFmt + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,wind_speed_10m&hourly=precipitation_probability&timezone=America%2FSao_Paulo&forecast_days=1";
       const respClima = await fetch(apiClima);
       if (!respClima.ok) throw new Error("Falha clima");
       const dadosClima = await respClima.json();
 
       let qualidadeAr = 0;
       try {
-        const apiAr = "https://" + "https://open-meteo.com" + localAtual.lat + "&longitude=" + localAtual.lng + "&current=us_aqi";
+        const apiAr = "https://" + "https://open-meteo.com" + latFmt + "&longitude=" + lngFmt + "&current=us_aqi";
         const respAr = await fetch(apiAr);
         const dadosAr = await respAr.json();
         qualidadeAr = dadosAr.current ? (dadosAr.current.us_aqi || 0) : 0;
@@ -1182,11 +1184,10 @@ mostrarAvisoApp("Erro ao buscar endereço.", true);
       return agora > limiteEstendido;
     }
   }
-
-  async function carregarComentarios() {
+    async function carregarComentarios() {
     const lista = document.getElementById('listaComentarios');
     if (!lista) return;
-      lista.innerHTML = "<div style='font-size:12px; color:#6b7280; text-align:center; padding:10px 0;'>Carregando relatos de " + localAtual.regiaoChat + "...</div>";
+    lista.innerHTML = "<div style='font-size:12px; color:#6b7280; text-align:center; padding:10px 0;'>Carregando relatos de " + localAtual.regiaoChat + "...</div>";
 
     try {
       const resp = await fetch(obterCaminhoRegiao());
@@ -1317,7 +1318,7 @@ mostrarAvisoApp("Erro ao buscar endereço.", true);
     } catch (e) {
       lista.innerHTML = "<div style='font-size:12px; color:#dc2626; text-align:center; padding:10px 0;'>Não foi possível conectar ao chat agora.</div>";
     }
-  }
+    }
     async function votarRelato(id, tipo, itemAtual) {
     if (!usuarioAtual || !perfilUsuario) {
       abrirModal('modalLogin');
@@ -1424,7 +1425,8 @@ mostrarAvisoApp("Erro ao buscar endereço.", true);
       mostrarAvisoApp("Erro ao enviar denúncia.", true);
     }
   }
-    async function adicionarComentario() {
+
+  async function adicionarComentario() {
     if (!usuarioAtual || !perfilUsuario) {
       abrirModal('modalLogin');
       return;
