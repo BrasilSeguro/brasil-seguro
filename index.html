@@ -968,14 +968,21 @@
     marcadorCentro.setPopupContent("<b>" + localAtual.emoji + " " + localAtual.nome + "</b><br>Status: <b>" + localAtual.tituloStatus + "</b><br>" + localAtual.desc);
   }
 
-  async function sincronizarClimaERiscos() {
+    async function sincronizarClimaERiscos() {
     try {
-      const apiClima = "https://" + "https://open-meteo.com" + localAtual.lat + "&longitude=" + localAtual.lng + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,wind_speed_10m&hourly=precipitation_probability&timezone=America%2FSao_Paulo&forecast_days=1";
-      const apiAr = "https://" + "https://open-meteo.com" + localAtual.lat + "&longitude=" + localAtual.lng + "&current=us_aqi";
-
-      const [respClima, respAr] = await Promise.all([fetch(apiClima), fetch(apiAr)]);
+      const apiClima = "https://" + "https://open-meteo.com" + localAtual.lat + "&longitude=" + localAtual.lng + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,wind_speed_10m&hourly=precipitation_probability&timezone=auto&forecast_days=1";
+      const respClima = await fetch(apiClima);
+      if (!respClima.ok) throw new Error("Falha clima");
       const dadosClima = await respClima.json();
-      const dadosAr = await respAr.json();
+
+      let qualidadeAr = 0;
+      try {
+        const apiAr = "https://" + "https://open-meteo.com" + localAtual.lat + "&longitude=" + localAtual.lng + "&current=us_aqi";
+        const respAr = await fetch(apiAr);
+        const dadosAr = await respAr.json();
+        qualidadeAr = dadosAr.current ? (dadosAr.current.us_aqi || 0) : 0;
+      } catch (eAr) {}
+      
 
       const atual = dadosClima.current;
       const temp = Math.round(atual.temperature_2m);
