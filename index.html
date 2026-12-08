@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Brasil Seguro - Monitoramento de Chuvas e Riscos em Tempo Real</title>
-  <link rel="stylesheet" href="https://jsdelivr.net" />
-  <script defer src="https://jsdelivr.net"></script>
+  <link rel="stylesheet" href="https://cloudflare.com" />
+  <script src="https://cloudflare.com"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
     input, textarea, .comment-text, .modal-body-text { -webkit-user-select: text; user-select: text; }
@@ -35,7 +35,7 @@
     .switch-toggle.on { background: #16a34a; }
     .switch-toggle.on::after { left: 20px; }
     .drawer-footer { padding: 12px 14px; border-top: 1px solid #e5e7eb; font-size: 11px; color: #6b7280; text-align: center; background: #f9fafb; }
-        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 16px; }
+       .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 16px; }
     .modal-overlay.open { display: flex; }
     .modal-card { background: white; width: 100%; max-width: 390px; border-radius: 16px; padding: 18px; box-shadow: 0 10px 28px rgba(0,0,0,0.28); max-height: 88vh; overflow-y: auto; }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
@@ -190,7 +190,7 @@
 
   <footer>Desenvolvido por HAMC SERVICE • Versão 5.0 (Brasil)</footer>
 </div>
-<script>
+ <script>
   const FIREBASE_DB_URL = "https://firebaseio.com";
   const firebaseConfig = {
     apiKey: "AIzaSyAgT6D-7kDzHgqUxmfZ9bBzbUasxzx3VUg",
@@ -309,7 +309,7 @@
         el('h3', { text: '💬 Relatos da Região' }),
         el('span', { className: 'region-pill', id: 'chatRegiaoTag', text: '📍 Brasília' })
       ]),
-      el('div', { id: 'areaAvisoLogin', className: 'login-notice', text: '🔒 Faça login com Google para relatar ou votar na região', onclick: function() { abrirModalConta(); } }),
+      el('div', { id: 'areaAvisoLogin', className: 'login-notice', text: '🔒 Faça login para relatar ou votar na região', onclick: function() { abrirModalConta(); } }),
       el('div', { className: 'comment-form', id: 'formComentarioBox', style: 'display:none;' }, [
         el('input', { type: 'text', id: 'comentarioInput', maxlength: '180', placeholder: 'Relate como está o tempo ou a rua aqui...' }),
         el('button', { type: 'button', text: 'Enviar', onclick: function() { adicionarComentario(); } })
@@ -345,8 +345,11 @@
           el('h3', { text: '🔐 Entrar no Brasil Seguro' }),
           el('button', { type: 'button', className: 'modal-x', text: '✕', onclick: function() { fecharModal('modalLogin'); } })
         ]),
-        el('p', { style: 'font-size:13px;color:#4b5563;line-height:1.45;', text: 'Entre com Google para publicar relatos da sua região e votar nos alertas.' }),
-        el('button', { type: 'button', className: 'btn-google', text: '🔵 Continuar com Google', onclick: function() { fazerLoginGoogle(); } }),
+        el('p', { style: 'font-size:13px;color:#4b5563;line-height:1.45;margin-bottom:6px;', text: 'Entre ou crie sua conta rápida para relatar e votar na sua região:' }),
+        el('input', { type: 'email', id: 'inputLoginEmail', className: 'modal-input', placeholder: 'Seu e-mail (ex: nome@gmail.com)' }),
+        el('input', { type: 'password', id: 'inputLoginSenha', className: 'modal-input', placeholder: 'Senha (mínimo 6 caracteres)' }),
+        el('button', { type: 'button', className: 'btn-primary', text: 'Entrar na Conta', onclick: function() { entrarComEmailSenha(false); } }),
+        el('button', { type: 'button', className: 'btn-secondary', text: '✨ Criar Nova Conta', onclick: function() { entrarComEmailSenha(true); } }),
         el('button', { type: 'button', className: 'btn-secondary', text: '📜 Política de Privacidade', onclick: function() { fecharModal('modalLogin'); abrirModalPolitica(); } })
       ])
     ]);
@@ -378,7 +381,7 @@
           el('button', { type: 'button', className: 'btn-primary', text: 'Atualizar Nickname', onclick: function() { atualizarNicknamePerfil(); } })
         ]),
         el('button', { type: 'button', className: 'btn-secondary', text: '📜 Política de Privacidade', onclick: function() { fecharModal('modalPerfil'); abrirModalPolitica(); } }),
-        el('button', { type: 'button', className: 'btn-secondary', text: '🔄 Alternar Conta', onclick: function() { alternarContaGoogle(); } }),
+        el('button', { type: 'button', className: 'btn-secondary', text: '🔄 Sair / Trocar Conta', onclick: function() { sairDaConta(); } }),
         el('button', { type: 'button', className: 'btn-danger', text: '🗑️ Deletar Conta', onclick: function() { deletarContaUsuario(); } })
       ])
     ]);
@@ -414,7 +417,7 @@
 
     [modalLogin, modalNick, modalPerfil, modalReport, modalPol].forEach(function(m) { box.appendChild(m); });
   })();
-    function atualizarRelogio() {
+      function atualizarRelogio() {
     const agora = new Date();
     const r = document.getElementById('relogio');
     const d = document.getElementById('dataAtual');
@@ -477,6 +480,7 @@
     localStorage.removeItem("bs_gps_auto");
     localStorage.removeItem("bs_avisos");
     localStorage.removeItem("bs_mapa_escuro");
+    localStorage.removeItem("bs_sessao_v5");
     mostrarAvisoApp("Cache limpo! Recarregando...");
     setTimeout(function() { location.reload(); }, 800);
   }
@@ -538,92 +542,133 @@
       formBox.style.display = "none";
       countBox.style.display = "none";
     }
-  }
-    (function carregarFirebaseAuth() {
-    if (!firebaseConfig.apiKey || firebaseConfig.apiKey === "COLE_SUA_API_KEY_AQUI") return;
-    const baseFb = "https://gstatic.com";
-    const s1 = document.createElement('script');
-    s1.src = baseFb + "firebase-app-compat.js";
-    s1.onload = function() {
-      const s2 = document.createElement('script');
-      s2.src = baseFb + "firebase-auth-compat.js";
-      s2.onload = function() {
-        try {
-          firebase.initializeApp(firebaseConfig);
-          auth = firebase.auth();
-          googleProvider = new firebase.auth.GoogleAuthProvider();
-          iniciarObservadorAuth();
-        } catch (e) {}
-      };
-      document.body.appendChild(s2);
-    };
-    document.body.appendChild(s1);
-  })();
-
-  function iniciarObservadorAuth() {
-    if (!auth) return;
-    auth.onAuthStateChanged(async function(user) {
-      usuarioAtual = user;
-      if (user) {
-        try {
-          const token = await user.getIdToken();
-          const resp = await fetch(FIREBASE_DB_URL + "/usuarios/" + user.uid + ".json?auth=" + token);
-          const dados = await resp.json();
-          if (dados && dados.nick) {
-            perfilUsuario = dados;
-            atualizarUICabecalhoConta();
-          } else {
-            perfilUsuario = null;
-            atualizarUICabecalhoConta();
-            document.getElementById('inputNovoNick').value = (user.displayName || "").replace(/[^a-zA-Z0-9À-ÿ _.-]/g, "").substring(0, 20);
-            atualizarContador('inputNovoNick', 'countNick', 20);
-            abrirModal('modalNickname');
-          }
-        } catch (e) {
-          perfilUsuario = null;
-          atualizarUICabecalhoConta();
         }
+     async function obterTokenValido() {
+    if (!usuarioAtual) return "";
+    if (usuarioAtual.expiraEm && Date.now() > usuarioAtual.expiraEm - 60000 && usuarioAtual.refreshToken) {
+      try {
+        const r = await fetch("https://googleapis.com" + firebaseConfig.apiKey, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: "grant_type=refresh_token&refresh_token=" + encodeURIComponent(usuarioAtual.refreshToken)
+        });
+        const d = await r.json();
+        if (d.id_token) {
+          usuarioAtual.idToken = d.id_token;
+          usuarioAtual.refreshToken = d.refresh_token;
+          usuarioAtual.expiraEm = Date.now() + (Number(d.expires_in || 3600) * 1000);
+          localStorage.setItem("bs_sessao_v5", JSON.stringify(usuarioAtual));
+        }
+      } catch (e) {}
+    }
+    return usuarioAtual.idToken || "";
+  }
+
+  async function restaurarSessaoSalva() {
+    try {
+      const salvo = localStorage.getItem("bs_sessao_v5");
+      if (!salvo) return;
+      usuarioAtual = JSON.parse(salvo);
+      const tk = await obterTokenValido();
+      if (!tk) { usuarioAtual = null; return; }
+      const resp = await fetch(FIREBASE_DB_URL + "/usuarios/" + usuarioAtual.uid + ".json?auth=" + tk);
+      const dados = await resp.json();
+      if (dados && dados.nick) {
+        perfilUsuario = dados;
+        atualizarUICabecalhoConta();
+      } else {
+        atualizarUICabecalhoConta();
+        abrirModal('modalNickname');
+      }
+    } catch (e) {
+      usuarioAtual = null;
+      perfilUsuario = null;
+      atualizarUICabecalhoConta();
+    }
+  }
+
+  async function entrarComEmailSenha(criarConta) {
+    const email = document.getElementById('inputLoginEmail').value.trim();
+    const senha = document.getElementById('inputLoginSenha').value.trim();
+    if (!email || email.indexOf('@') === -1) {
+      mostrarAvisoApp("Digite um e-mail válido.", true);
+      return;
+    }
+    if (senha.length < 6) {
+      mostrarAvisoApp("A senha precisa ter pelo menos 6 caracteres.", true);
+      return;
+    }
+
+    const endpoint = criarConta ? "accounts:signUp" : "accounts:signInWithPassword";
+    try {
+      const resp = await fetch("https://googleapis.com" + endpoint + "?key=" + firebaseConfig.apiKey, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email, password: senha, returnSecureToken: true })
+      });
+      const dados = await resp.json();
+      if (dados.error) {
+        const msgErro = dados.error.message || "";
+        if (msgErro.indexOf("EMAIL_EXISTS") !== -1) mostrarAvisoApp("Este e-mail já existe. Toque em 'Entrar na Conta'.", true);
+        else if (msgErro.indexOf("OPERATION_NOT_ALLOWED") !== -1) mostrarAvisoApp("Ative E-mail/Senha no Authentication do Firebase.", true);
+        else mostrarAvisoApp("E-mail ou senha incorretos.", true);
+        return;
+      }
+
+      usuarioAtual = {
+        uid: dados.localId,
+        email: dados.email,
+        idToken: dados.idToken,
+        refreshToken: dados.refreshToken,
+        expiraEm: Date.now() + (Number(dados.expiresIn || 3600) * 1000)
+      };
+      localStorage.setItem("bs_sessao_v5", JSON.stringify(usuarioAtual));
+      fecharModal('modalLogin');
+
+      const respPerf = await fetch(FIREBASE_DB_URL + "/usuarios/" + usuarioAtual.uid + ".json?auth=" + usuarioAtual.idToken);
+      const perfDados = await respPerf.json();
+      if (perfDados && perfDados.nick) {
+        perfilUsuario = perfDados;
+        atualizarUICabecalhoConta();
+        carregarComentarios();
+        mostrarAvisoApp("Bem-vindo(a), " + perfDados.nick + "!");
       } else {
         perfilUsuario = null;
         atualizarUICabecalhoConta();
+        document.getElementById('inputNovoNick').value = email.split('@')[0].replace(/[^a-zA-Z0-9À-ÿ _.-]/g, "").substring(0, 20);
+        atualizarContador('inputNovoNick', 'countNick', 20);
+        abrirModal('modalNickname');
       }
-      carregarComentarios();
-    });
-  }
-
-  async function fazerLoginGoogle() {
-    if (!auth || !googleProvider) {
-      mostrarAvisoApp("Aguarde 2 segundos ou recarregue a página para conectar ao Google.", true);
-      return;
-    }
-    try {
-      await auth.signInWithPopup(googleProvider);
-      fecharModal('modalLogin');
     } catch (e) {
-      mostrarAvisoApp("Não foi possível concluir o login com Google.", true);
+      mostrarAvisoApp("Falha de rede ao conectar na conta.", true);
     }
   }
 
-  async function alternarContaGoogle() {
-    if (!auth) return;
+  function sairDaConta() {
+    localStorage.removeItem("bs_sessao_v5");
+    usuarioAtual = null;
+    perfilUsuario = null;
     fecharModal('modalPerfil');
-    await auth.signOut();
-    setTimeout(function() { fazerLoginGoogle(); }, 300);
+    atualizarUICabecalhoConta();
+    carregarComentarios();
+    mostrarAvisoApp("Você saiu da conta.");
   }
 
   async function deletarContaUsuario() {
-    if (!usuarioAtual || !auth) return;
+    if (!usuarioAtual) return;
     if (!confirm("Tem certeza que deseja deletar sua conta e perfil do Brasil Seguro?")) return;
     try {
-      const token = await usuarioAtual.getIdToken();
-      await fetch(FIREBASE_DB_URL + "/usuarios/" + usuarioAtual.uid + ".json?auth=" + token, { method: "DELETE" });
-      await usuarioAtual.delete();
-      perfilUsuario = null;
-      fecharModal('modalPerfil');
-      atualizarUICabecalhoConta();
+      const tk = await obterTokenValido();
+      await fetch(FIREBASE_DB_URL + "/usuarios/" + usuarioAtual.uid + ".json?auth=" + tk, { method: "DELETE" });
+      await fetch("https://googleapis.com" + firebaseConfig.apiKey, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idToken: tk })
+      });
+      sairDaConta();
       mostrarAvisoApp("Conta excluída com sucesso.");
     } catch (e) {
-      mostrarAvisoApp("Para excluir a conta, saia e entre novamente por segurança.", true);
+      mostrarAvisoApp("Erro ao excluir conta.", true);
     }
   }
 
@@ -638,10 +683,10 @@
       mostrarAvisoApp("O nickname precisa ter pelo menos 3 caracteres.", true);
       return;
     }
-    const dadosPerfil = { nick: nick, foto: usuarioAtual.photoURL || "", criadoEm: Date.now() };
+    const dadosPerfil = { nick: nick, foto: "", criadoEm: Date.now() };
     try {
-      const token = await usuarioAtual.getIdToken();
-      await fetch(FIREBASE_DB_URL + "/usuarios/" + usuarioAtual.uid + ".json?auth=" + token, {
+      const tk = await obterTokenValido();
+      await fetch(FIREBASE_DB_URL + "/usuarios/" + usuarioAtual.uid + ".json?auth=" + tk, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(dadosPerfil)
@@ -665,8 +710,8 @@
     }
     perfilUsuario.nick = nick;
     try {
-      const token = await usuarioAtual.getIdToken();
-      await fetch(FIREBASE_DB_URL + "/usuarios/" + usuarioAtual.uid + ".json?auth=" + token, {
+      const tk = await obterTokenValido();
+      await fetch(FIREBASE_DB_URL + "/usuarios/" + usuarioAtual.uid + ".json?auth=" + tk, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ nick: nick })
@@ -695,8 +740,8 @@
         const base64Foto = canvas.toDataURL('image/jpeg', 0.72);
         perfilUsuario.foto = base64Foto;
         try {
-          const token = await usuarioAtual.getIdToken();
-          await fetch(FIREBASE_DB_URL + "/usuarios/" + usuarioAtual.uid + ".json?auth=" + token, {
+          const tk = await obterTokenValido();
+          await fetch(FIREBASE_DB_URL + "/usuarios/" + usuarioAtual.uid + ".json?auth=" + tk, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ foto: base64Foto })
@@ -711,8 +756,8 @@
       img.src = e.target.result;
     };
     reader.readAsDataURL(file);
-        }
-    function aplicarEstiloTileMapa() {
+   }
+     function aplicarEstiloTileMapa() {
     if (!map || typeof L === 'undefined') return;
     if (camadaTileAtual) map.removeLayer(camadaTileAtual);
     const urlTile = estiloMapaEscuro
@@ -723,7 +768,8 @@
 
   function iniciarMapaInterativo() {
     if (typeof L === 'undefined') {
-      setTimeout(iniciarMapaInterativo, 400);
+      document.getElementById('mapTag').innerText = "⚠️ Aguardando biblioteca do mapa...";
+      setTimeout(iniciarMapaInterativo, 500);
       return;
     }
     if (map) return;
@@ -956,7 +1002,7 @@
       mostrarAvisoApp("Erro ao buscar endereço.", true);
     }
           }
-   function voltarPadrao() {
+     function voltarPadrao() {
     localAtual.nome = "Brasília, DF";
     localAtual.cidadeBase = "Brasília";
     localAtual.regiaoChat = "Brasília";
@@ -1005,7 +1051,7 @@
   }
 
   async function sincronizarClimaERiscos() {
-    let temp = null, umidade = 70, vento = 10, chuvaMm = 0, chanceProxima = 0, horaChuvaPrevista = "";
+    let temp = null, umidade = 75, vento = 10, chuvaMm = 0, chanceProxima = 0, horaChuvaPrevista = "";
     try {
       const apiClima = "https://open-meteo.com" + localAtual.lat + "&longitude=" + localAtual.lng + "&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m&hourly=precipitation_probability&timezone=auto&forecast_days=1";
       const respClima = await fetch(apiClima);
@@ -1029,13 +1075,14 @@
       }
     } catch (e1) {
       try {
-        const respBk = await fetch("https://wttr.in" + localAtual.lat + "," + localAtual.lng + "?format=j1");
-        const dadosBk = await respBk.json();
-        const cc = dadosBk.current_condition[0];
-        temp = Math.round(Number(cc.temp_C));
-        umidade = Number(cc.humidity);
-        vento = Math.round(Number(cc.windspeedKmph));
-        chuvaMm = Number(cc.precipMM) || 0;
+        const respMet = await fetch("https://met.no" + localAtual.lat.toFixed(4) + "&lon=" + localAtual.lng.toFixed(4));
+        const dadosMet = await respMet.json();
+        const ts0 = dadosMet.properties.timeseries[0].data;
+        const det = ts0.instant.details;
+        temp = Math.round(det.air_temperature);
+        umidade = Math.round(det.relative_humidity || 75);
+        vento = Math.round((det.wind_speed || 2) * 3.6);
+        chuvaMm = (ts0.next_1_hours && ts0.next_1_hours.details && ts0.next_1_hours.details.precipitation_amount) || 0;
       } catch (e2) {}
     }
 
@@ -1080,7 +1127,7 @@
         "<strong>🌧️ Chuva Atual:</strong> " + chuvaMm + " mm/h | <strong>Previsão (3h):</strong> " + chanceProxima + "%<br>" +
         "<strong>💧 Umidade:</strong> " + umidade + "% | <strong>💨 Vento:</strong> " + vento + " km/h";
     } else {
-      document.getElementById('climaStatus').innerText = "Toque p/ tentar";
+      document.getElementById('climaStatus').innerText = "Sem sinal de clima";
     }
     atualizarVisualMapa();
     renderizarLista();
@@ -1159,8 +1206,8 @@
       const limiteEstendido = Math.max(base1Hora, ultimoVotoV + (30 * 60 * 1000));
       return agora > limiteEstendido;
     }
-    }
-         async function carregarComentarios() {
+  }
+     async function carregarComentarios() {
     const lista = document.getElementById('listaComentarios');
     if (!lista) return;
     lista.innerHTML = "<div style='font-size:12px; color:#6b7280; text-align:center; padding:10px 0;'>Carregando relatos de " + localAtual.regiaoChat + "...</div>";
@@ -1185,7 +1232,7 @@
 
         if (verificarRelatoExpiradoOuFalso(item)) {
           if (usuarioAtual) {
-            usuarioAtual.getIdToken().then(function(tk) {
+            obterTokenValido().then(function(tk) {
               fetch(FIREBASE_DB_URL + "/relatos/" + gerarChaveRegiao(localAtual.regiaoChat) + "/" + id + ".json?auth=" + tk, { method: "DELETE" });
             });
           }
@@ -1294,7 +1341,7 @@
     } catch (e) {
       lista.innerHTML = "<div style='font-size:12px; color:#dc2626; text-align:center; padding:10px 0;'>Não foi possível conectar ao chat agora.</div>";
     }
-          }
+   }
     async function votarRelato(id, tipo, itemAtual) {
     if (!usuarioAtual || !perfilUsuario) {
       abrirModal('modalLogin');
@@ -1319,7 +1366,7 @@
     }
 
     try {
-      const token = await usuarioAtual.getIdToken();
+      const token = await obterTokenValido();
       await fetch(FIREBASE_DB_URL + "/relatos/" + regKey + "/" + id + ".json?auth=" + token, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -1361,7 +1408,7 @@
 
     const regKey = gerarChaveRegiao(localAtual.regiaoChat);
     try {
-      const token = await usuarioAtual.getIdToken();
+      const token = await obterTokenValido();
       await fetch(FIREBASE_DB_URL + "/denuncias/" + regKey + "/" + idRelatoReportando + ".json?auth=" + token, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1447,7 +1494,7 @@
 
     try {
       input.disabled = true;
-      const token = await usuarioAtual.getIdToken();
+      const token = await obterTokenValido();
       await fetch(obterCaminhoRegiao() + "?auth=" + token, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1467,7 +1514,7 @@
   async function apagarComentario(id) {
     if (!usuarioAtual) return;
     try {
-      const token = await usuarioAtual.getIdToken();
+      const token = await obterTokenValido();
       const urlItem = FIREBASE_DB_URL + "/relatos/" + gerarChaveRegiao(localAtual.regiaoChat) + "/" + id + ".json?auth=" + token;
       await fetch(urlItem, { method: "DELETE" });
       await carregarComentarios();
@@ -1487,9 +1534,7 @@
     }
   });
 
-  window.addEventListener('load', function() {
-    iniciarMapaInterativo();
-  });
+  restaurarSessaoSalva();
   iniciarMapaInterativo();
   sincronizarClimaERiscos();
   setTimeout(function() {
