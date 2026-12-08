@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Brasil Seguro - Monitoramento de Chuvas e Riscos em Tempo Real</title>
-  <link rel="stylesheet" href="https://cloudflare.com" />
-  <script src="https://cloudflare.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com" />
+  <script src="https://unpkg.com"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
     input, textarea, .comment-text, .modal-body-text { -webkit-user-select: text; user-select: text; }
@@ -35,7 +35,7 @@
     .switch-toggle.on { background: #16a34a; }
     .switch-toggle.on::after { left: 20px; }
     .drawer-footer { padding: 12px 14px; border-top: 1px solid #e5e7eb; font-size: 11px; color: #6b7280; text-align: center; background: #f9fafb; }
-       .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 16px; }
     .modal-overlay.open { display: flex; }
     .modal-card { background: white; width: 100%; max-width: 390px; border-radius: 16px; padding: 18px; box-shadow: 0 10px 28px rgba(0,0,0,0.28); max-height: 88vh; overflow-y: auto; }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
@@ -62,8 +62,7 @@
     .weather-row { display: flex; align-items: center; gap: 8px; }
     .temp-val { font-size: 22px; font-weight: 700; color: #14532d; }
     .weather-desc { font-size: 11px; color: #4b5563; }
-
-    #map-wrapper { position: relative; height: 300px; width: 100%; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.12); background: #e5e7eb; transition: height 0.3s ease; }
+        #map-wrapper { position: relative; height: 300px; width: 100%; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.12); background: #e5e7eb; transition: height 0.3s ease; }
     #map-wrapper.expanded { height: 76vh; }
     #map { width: 100%; height: 100%; z-index: 1; }
     .leaflet-control-attribution { display: none !important; }
@@ -85,7 +84,7 @@
     .risk-item.vermelho { border-left-color: #ef4444; }
     .risk-title { font-weight: 700; font-size: 14px; display: flex; justify-content: space-between; gap: 6px; }
     .risk-desc { font-size: 12px; color: #4b5563; margin-top: 3px; }
-        .legend-bar { display: flex; justify-content: space-around; background: white; padding: 8px; border-radius: 10px; font-size: 11px; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+    .legend-bar { display: flex; justify-content: space-around; background: white; padding: 8px; border-radius: 10px; font-size: 11px; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
     .legend-item { display: flex; align-items: center; gap: 4px; }
     .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 
@@ -129,71 +128,41 @@
   </style>
 </head>
 <body>
+<script>
+    (function montarEstruturaBase() {
+    const header = document.createElement('header');
+    header.innerHTML = '<div class="header-left"><button type="button" class="menu-btn" onclick="abrirMenuLateral()" aria-label="Menu">☰</button><h1>🛡️ Brasil Seguro</h1></div><button type="button" class="login-pill" id="btnHeaderLogin" onclick="abrirModalConta()"><span class="avatar-circle" id="headerAvatar">👤</span><span class="login-label" id="headerLoginText">Login</span></button>';
+    document.body.appendChild(header);
 
-<header>
-  <div class="header-left">
-    <button type="button" class="menu-btn" onclick="abrirMenuLateral()" aria-label="Menu">☰</button>
-    <h1>🛡️ Brasil Seguro</h1>
-  </div>
-  <button type="button" class="login-pill" id="btnHeaderLogin" onclick="abrirModalConta()">
-    <span class="avatar-circle" id="headerAvatar">👤</span>
-    <span class="login-label" id="headerLoginText">Login</span>
-  </button>
-</header>
+    const backdrop = document.createElement('div');
+    backdrop.className = 'drawer-backdrop';
+    backdrop.id = 'drawerBackdrop';
+    backdrop.onclick = function() { fecharMenuLateral(); };
+    document.body.appendChild(backdrop);
 
-<div class="drawer-backdrop" id="drawerBackdrop" onclick="fecharMenuLateral()"></div>
-<aside class="side-drawer" id="sideDrawer">
-  <div>
-    <div class="drawer-top">
-      <h2>⚙️ Ajustes e Sistema</h2>
-      <button type="button" class="drawer-close" onclick="fecharMenuLateral()">✕</button>
-    </div>
-    <div class="drawer-list">
-      <div class="drawer-item" onclick="alternarPrefGps()">
-        <div>📍 Localização Automática<small>Detectar bairro/cidade ao abrir o app</small></div>
-        <div class="switch-toggle on" id="toggleGpsSwitch"></div>
-      </div>
-      <div class="drawer-item" onclick="alternarCamadaMapa()">
-        <div>🗺️ Estilo do Mapa<small id="textoCamadaMapa">Modo Claro (Padrão)</small></div>
-        <span>🔄</span>
-      </div>
-      <div class="drawer-item" onclick="alternarAvisosTela()">
-        <div>🔔 Notificações na Tela<small>Avisos rápidos de radar e relatos</small></div>
-        <div class="switch-toggle on" id="toggleAvisosSwitch"></div>
-      </div>
-      <div class="drawer-item" onclick="limparCacheApp()">
-        <div>🧹 Limpar Dados Temporários<small>Corrige travamentos de mapa ou busca</small></div>
-        <span>⚡</span>
-      </div>
-      <div class="drawer-item" onclick="fecharMenuLateral(); abrirModalPolitica();">
-        <div>📜 Política de Privacidade<small>Uso de GPS, relatos e proteção de dados</small></div>
-        <span>›</span>
-      </div>
-    </div>
-  </div>
-  <div class="drawer-footer"><strong>Brasil Seguro • Versão 5.0</strong><br>Desenvolvido por HAMC SERVICE</div>
-</aside>
+    const aside = document.createElement('aside');
+    aside.className = 'side-drawer';
+    aside.id = 'sideDrawer';
+    aside.innerHTML = '<div><div class="drawer-top"><h2>⚙️ Ajustes e Sistema</h2><button type="button" class="drawer-close" onclick="fecharMenuLateral()">✕</button></div><div class="drawer-list"><div class="drawer-item" onclick="alternarPrefGps()"><div>📍 Localização Automática<small>Detectar bairro/cidade ao abrir o app</small></div><div class="switch-toggle on" id="toggleGpsSwitch"></div></div><div class="drawer-item" onclick="alternarCamadaMapa()"><div>🗺️ Estilo do Mapa<small id="textoCamadaMapa">Modo Claro (Padrão)</small></div><span>🔄</span></div><div class="drawer-item" onclick="alternarAvisosTela()"><div>🔔 Notificações na Tela<small>Avisos rápidos de radar e relatos</small></div><div class="switch-toggle on" id="toggleAvisosSwitch"></div></div><div class="drawer-item" onclick="limparCacheApp()"><div>🧹 Limpar Dados Temporários<small>Corrige travamentos de mapa ou busca</small></div><span>⚡</span></div><div class="drawer-item" onclick="fecharMenuLateral(); abrirModalPolitica();"><div>📜 Política de Privacidade<small>Uso de GPS, relatos e proteção de dados</small></div><span>›</span></div></div></div><div class="drawer-footer"><strong>Brasil Seguro • Versão 5.0</strong><br>Desenvolvido por HAMC SERVICE</div>';
+    document.body.appendChild(aside);
 
-<div id="modaisDinamicos"></div>
-<div class="toast-app" id="toastApp"></div>
+    const modais = document.createElement('div');
+    modais.id = 'modaisDinamicos';
+    document.body.appendChild(modais);
 
-<div class="container">
-  <div class="search-box">
-    <span>🔍</span>
-    <input type="search" id="searchInput" maxlength="60" enterkeyhint="search" placeholder="Pesquisar bairro ou cidade no Brasil..." onkeydown="if(event.key==='Enter'){event.preventDefault();buscarNoMapa();}">
-    <button type="button" class="search-btn" onclick="buscarNoMapa()">Ir</button>
-  </div>
+    const toast = document.createElement('div');
+    toast.className = 'toast-app';
+    toast.id = 'toastApp';
+    document.body.appendChild(toast);
 
-  <div id="map-wrapper">
-    <div id="map"></div>
-  </div>
-
-  <footer>Desenvolvido por HAMC SERVICE • Versão 5.0 (Brasil)</footer>
-</div>
- <script>
-  const FIREBASE_DB_URL = "https://firebaseio.com";
+    const container = document.createElement('div');
+    container.className = 'container';
+    container.innerHTML = '<div class="search-box"><span>🔍</span><input type="search" id="searchInput" maxlength="60" enterkeyhint="search" placeholder="Pesquisar bairro ou cidade no Brasil..." onkeydown="if(event.key===\'Enter\'){event.preventDefault();buscarNoMapa();}"><button type="button" class="search-btn" onclick="buscarNoMapa()">Ir</button></div><div id="map-wrapper"><div id="map"></div></div><footer>Desenvolvido por HAMC SERVICE • Versão 5.0 (Brasil)</footer>';
+    document.body.appendChild(container);
+  })();
+    const FIREBASE_DB_URL = "https://firebaseio.com";
   const firebaseConfig = {
-    apiKey: "AIzaSyAgT6D-7kDzHgqUxmfZ9bBzbUasxzx3VUg",
+    apiKey: "COLOQUE_SUA_API_KEY_AQUI",
     authDomain: "https://firebaseapp.com",
     databaseURL: FIREBASE_DB_URL,
     projectId: "brasil-seguro"
@@ -235,8 +204,7 @@
   let circuloRadar = null;
   let marcadorCentro = null;
   let timerZoomBairro = null;
-
-  (function montarTelaDOM() {
+    (function montarTelaDOM() {
     const container = document.querySelector('.container');
     const mapWrapper = document.getElementById('map-wrapper');
     const footer = container.querySelector('footer');
@@ -417,7 +385,7 @@
 
     [modalLogin, modalNick, modalPerfil, modalReport, modalPol].forEach(function(m) { box.appendChild(m); });
   })();
-      function atualizarRelogio() {
+    function atualizarRelogio() {
     const agora = new Date();
     const r = document.getElementById('relogio');
     const d = document.getElementById('dataAtual');
@@ -542,8 +510,8 @@
       formBox.style.display = "none";
       countBox.style.display = "none";
     }
-        }
-     async function obterTokenValido() {
+  }
+    async function obterTokenValido() {
     if (!usuarioAtual) return "";
     if (usuarioAtual.expiraEm && Date.now() > usuarioAtual.expiraEm - 60000 && usuarioAtual.refreshToken) {
       try {
@@ -670,10 +638,13 @@
     } catch (e) {
       mostrarAvisoApp("Erro ao excluir conta.", true);
     }
+                               }
+    function limparTextoNick(raw) {
+    return raw.replace(/[^a-zA-Z0-9À-ÿ _.-]/g, "").replace(/\s+/g, " ").trim().substring(0, 20);
   }
 
-  function limparTextoNick(raw) {
-    return raw.replace(/[^a-zA-Z0-9À-ÿ _.-]/g, "").replace(/\s+/g, " ").trim().substring(0, 20);
+  function gerarChaveRegiao(nome) {
+    return normalizarTextoSimples(nome || "brasilia").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "brasilia";
   }
 
   async function salvarNicknameObrigatorio() {
@@ -756,17 +727,17 @@
       img.src = e.target.result;
     };
     reader.readAsDataURL(file);
-   }
-     function aplicarEstiloTileMapa() {
+  }
+
+  function aplicarEstiloTileMapa() {
     if (!map || typeof L === 'undefined') return;
     if (camadaTileAtual) map.removeLayer(camadaTileAtual);
     const urlTile = estiloMapaEscuro
-      ? 'https://{s}about:sanitized{z}/{x}/{y}.png'
+      ? 'https://{s}about:sanitized{z}/{x}/{y}{r}.png'
       : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
     camadaTileAtual = L.tileLayer(urlTile, { maxZoom: 19 }).addTo(map);
   }
-
-  function iniciarMapaInterativo() {
+    function iniciarMapaInterativo() {
     if (typeof L === 'undefined') {
       document.getElementById('mapTag').innerText = "⚠️ Aguardando biblioteca do mapa...";
       setTimeout(iniciarMapaInterativo, 500);
@@ -855,79 +826,76 @@
       }
     }
   }
-
-  async function selecionarCidadePorCoordenada(lat, lon) {
+    async function selecionarCidadePorCoordenada(lat, lng) {
     try {
-      const resp = await fetch("https://komoot.io" + lat + "&lon=" + lon + "&limit=1");
+      const resp = await fetch("https://komoot.io" + lat + "&lon=" + lng + "&limit=1");
       const dados = await resp.json();
       if (!dados.features || dados.features.length === 0) return;
       const props = dados.features[0].properties || {};
-      const cidade = props.city || props.town || props.municipality || props.name;
-      if (!cidade) return;
+      if (props.countrycode && props.countrycode.toUpperCase() !== "BR") return;
+
+      const cidade = props.city || props.town || props.municipality || props.name || "Local Selecionado";
+      const bairro = props.suburb || props.district || props.neighbourhood || "";
 
       localAtual.cidadeBase = cidade;
       localAtual.regiaoChat = cidade;
-      localAtual.bairroAtual = "";
-      localAtual.nome = cidade;
+      localAtual.bairroAtual = bairro;
+      localAtual.nome = bairro ? (bairro + ", " + cidade) : cidade;
       localAtual.lat = lat;
-      localAtual.lng = lon;
+      localAtual.lng = lng;
 
-      map.setView([lat, lon], 12);
-      circuloRadar.setLatLng([lat, lon]);
-      circuloRadar.setRadius(3500);
-      marcadorCentro.setLatLng([lat, lon]);
+      if (map) {
+        map.setView([lat, lng], 12);
+        circuloRadar.setLatLng([lat, lng]);
+        circuloRadar.setRadius(3500);
+        marcadorCentro.setLatLng([lat, lng]);
+      }
 
-      document.getElementById('labelClimaLocal').innerText = "Clima • " + cidade;
+      document.getElementById('labelClimaLocal').innerText = "Clima • " + (bairro || cidade);
       document.getElementById('chatRegiaoTag').innerText = "📍 " + cidade;
-      document.getElementById('mapTag').innerText = "🇧🇷 Monitoramento Ativo • " + cidade;
+      document.getElementById('mapTag').innerText = "📍 " + localAtual.nome;
 
       await sincronizarClimaERiscos();
       carregarComentarios();
-      marcadorCentro.openPopup();
     } catch (e) {}
-  }
-
-  function gerarChaveRegiao(texto) {
-    return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]/g, "_").replace(/_+/g, "_").toLowerCase();
   }
 
   function usarMinhaLocalizacao(manual) {
     if (!navigator.geolocation) {
-      if (manual) mostrarAvisoApp("GPS não suportado neste aparelho.", true);
+      if (manual) mostrarAvisoApp("GPS não suportado neste navegador.", true);
       return;
     }
-    if (manual) mostrarAvisoApp("Localizando via GPS...");
-
+    if (manual) mostrarAvisoApp("Obtendo sua localização...");
     navigator.geolocation.getCurrentPosition(
       async function(pos) {
         const lat = pos.coords.latitude;
-        const lon = pos.coords.longitude;
-        localAtual.lat = lat;
-        localAtual.lng = lon;
-
-        let nomeLocal = "Sua Localização Atual";
+        const lng = pos.coords.longitude;
         let cidade = "Minha Região";
         let bairro = "";
 
         try {
-          const resp = await fetch("https://komoot.io" + lat + "&lon=" + lon + "&limit=1");
+          const resp = await fetch("https://komoot.io" + lat + "&lon=" + lng + "&limit=1");
           const dados = await resp.json();
-          const props = (dados.features && dados.features[0] && dados.features[0].properties) || {};
-          cidade = props.city || props.town || props.municipality || "Minha Região";
-          bairro = props.suburb || props.district || props.neighbourhood || "";
-          nomeLocal = bairro ? (bairro + ", " + cidade) : cidade;
+          if (dados.features && dados.features.length > 0) {
+            const props = dados.features[0].properties || {};
+            cidade = props.city || props.town || props.municipality || props.name || cidade;
+            bairro = props.suburb || props.district || props.neighbourhood || "";
+          }
         } catch (e) {}
 
+        const nomeLocal = bairro ? (bairro + ", " + cidade) : cidade;
         localAtual.cidadeBase = cidade;
         localAtual.regiaoChat = cidade;
         localAtual.bairroAtual = bairro;
         localAtual.nome = nomeLocal;
+        localAtual.lat = lat;
+        localAtual.lng = lng;
 
         if (map) {
-          map.setView([lat, lon], bairro ? 14 : 12);
-          circuloRadar.setLatLng([lat, lon]);
+          map.setView([lat, lng], bairro ? 14 : 12);
+          circuloRadar.setLatLng([lat, lng]);
           circuloRadar.setRadius(bairro ? 900 : 3500);
-          marcadorCentro.setLatLng([lat, lon]);
+          marcadorCentro.setLatLng([lat, lng]);
         }
 
         document.getElementById('labelClimaLocal').innerText = "Clima • " + (bairro || cidade);
@@ -1001,8 +969,8 @@
     } catch (e) {
       mostrarAvisoApp("Erro ao buscar endereço.", true);
     }
-          }
-     function voltarPadrao() {
+  }
+    function voltarPadrao() {
     localAtual.nome = "Brasília, DF";
     localAtual.cidadeBase = "Brasília";
     localAtual.regiaoChat = "Brasília";
@@ -1131,9 +1099,8 @@
     }
     atualizarVisualMapa();
     renderizarLista();
-  }
-
-  function renderizarLista() {
+          }
+    function renderizarLista() {
     const lista = document.getElementById('listaRiscos');
     lista.innerHTML = "";
     const alertasAtivos = localAtual.status !== "verde" ? 1 : 0;
@@ -1207,7 +1174,8 @@
       return agora > limiteEstendido;
     }
   }
-     async function carregarComentarios() {
+
+  async function carregarComentarios() {
     const lista = document.getElementById('listaComentarios');
     if (!lista) return;
     lista.innerHTML = "<div style='font-size:12px; color:#6b7280; text-align:center; padding:10px 0;'>Carregando relatos de " + localAtual.regiaoChat + "...</div>";
@@ -1247,8 +1215,7 @@
         lista.innerHTML = "<div style='font-size:12px; color:#6b7280; text-align:center; padding:10px 0;'>Nenhum relato recente em " + localAtual.regiaoChat + ". Seja o primeiro!</div>";
         return;
       }
-
-      itensValidos.forEach(function(item) {
+            itensValidos.forEach(function(item) {
         const votosVObj = item.votosV || {};
         const votosFObj = item.votosF || {};
         const qtdV = Object.keys(votosVObj).length;
@@ -1341,8 +1308,9 @@
     } catch (e) {
       lista.innerHTML = "<div style='font-size:12px; color:#dc2626; text-align:center; padding:10px 0;'>Não foi possível conectar ao chat agora.</div>";
     }
-   }
-    async function votarRelato(id, tipo, itemAtual) {
+  }
+
+  async function votarRelato(id, tipo, itemAtual) {
     if (!usuarioAtual || !perfilUsuario) {
       abrirModal('modalLogin');
       return;
@@ -1376,9 +1344,8 @@
     } catch (e) {
       mostrarAvisoApp("Erro ao registrar voto.", true);
     }
-  }
-
-  function abrirModalReportar(id, texto) {
+      }
+    function abrirModalReportar(id, texto) {
     if (!usuarioAtual || !perfilUsuario) {
       abrirModal('modalLogin');
       return;
@@ -1541,6 +1508,7 @@
     if (prefGpsAuto) usarMinhaLocalizacao(false);
   }, 1000);
   carregarComentarios();
-</script>
-</body>
-</html>
+	</script>
+	</body>
+ </html>
+  
